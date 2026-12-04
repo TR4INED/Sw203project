@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Profile - Health Tracker{% endblock %}
+{% block content %}
+{% set f = form if form else {
+  'name': user.name, 'birth_date': user.birth_date, 'sex': user.sex,
+  'height_cm': user.height_cm if user.height_cm is not none else '',
+  'weight_kg': user.weight_kg if user.weight_kg is not none else '',
+  'activity_level': user.activity_level } %}
+<div class="card">
+  <h1>My profile</h1>
+  <p class="muted">Signed in as {{ user.email }}. Your height, weight, and activity level are used for calorie estimates.</p>
+  {% if errors %}<ul class="errors">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  <form method="post" class="form" novalidate>
+    <label for="name">Name</label>
+    <input id="name" name="name" value="{{ f.get('name', '') }}" required>
+    <label for="birth_date">Date of birth</label>
+    <input id="birth_date" name="birth_date" type="date" value="{{ f.get('birth_date', '') }}">
+    <label for="sex">Sex</label>
+    <select id="sex" name="sex">
+      <option value="">Not set</option>
+      <option value="male" {% if f.get('sex') == 'male' %}selected{% endif %}>Male</option>
+      <option value="female" {% if f.get('sex') == 'female' %}selected{% endif %}>Female</option>
+    </select>
+    <label for="height_cm">Height (cm)</label>
+    <input id="height_cm" name="height_cm" inputmode="decimal" value="{{ f.get('height_cm', '') }}">
+    <label for="weight_kg">Weight (kg)</label>
+    <input id="weight_kg" name="weight_kg" inputmode="decimal" value="{{ f.get('weight_kg', '') }}">
+    <label for="activity_level">Activity level</label>
+    <select id="activity_level" name="activity_level">
+      <option value="">Not set</option>
+      {% for level in ['sedentary', 'light', 'moderate', 'active', 'very active'] %}
+        <option value="{{ level }}" {% if f.get('activity_level') == level %}selected{% endif %}>{{ level|capitalize }}</option>
+      {% endfor %}
+    </select>
+    <div class="actions">
+      <button type="submit">Save profile</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

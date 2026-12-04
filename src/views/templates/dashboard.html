@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Health Tracker{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Welcome, {{ user.name }}</h1>
+  <p>Track your workouts and meals from here.</p>
+  {% if user.weight_kg is none %}
+    <p class="flash info">Add your weight in your <a href="{{ url_for('auth.profile') }}">profile</a> to see calorie estimates for your workouts.</p>
+  {% endif %}
+  <div class="grid">
+    {% for order, label, endpoint in config['NAV'] if endpoint != 'auth.dashboard' %}
+      <a class="btn secondary" href="{{ url_for(endpoint) }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
