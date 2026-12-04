@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Register - Health Tracker{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Create an account</h1>
+  {% if errors %}<ul class="errors">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  <form method="post" class="form" novalidate>
+    <label for="name">Name</label>
+    <input id="name" name="name" value="{{ form.get('name', '') }}" required>
+    <label for="email">Email address</label>
+    <input id="email" name="email" type="email" value="{{ form.get('email', '') }}" required>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required>
+    <p class="hint">At least 8 characters, with a letter and a number.</p>
+    <label for="confirm_password">Confirm password</label>
+    <input id="confirm_password" name="confirm_password" type="password" required>
+    <label class="checkbox">
+      <input type="checkbox" name="accept_disclaimer" value="1" {% if form.get('accept_disclaimer') %}checked{% endif %}>
+      <span>I understand that results are estimates for general information and are not medical advice.</span>
+    </label>
+    <div class="actions">
+      <button type="submit">Register</button>
+      <a href="{{ url_for('auth.login') }}">I already have an account</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
