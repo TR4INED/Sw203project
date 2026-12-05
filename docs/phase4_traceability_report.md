@@ -67,11 +67,11 @@ How a request flows: the browser calls a route, the Controller validates the inp
 
 | Student | Branch | Requirements | Main files |
 |---|---|---|---|
-| Student 1: [name] | `feature/accounts` | FR-01, FR-02, FR-03 | `config.py`, `app.py`, `auth_utils.py`, `form_utils.py`, `user.py`, `auth_controller.py`, `auth_view.py`, account templates, `test_auth.py` |
-| Student 2: [name] | `feature/workouts` | FR-04, FR-05, FR-06, FR-07 | `csv_store.py`, `workout.py`, `health_calculator.py`, `tracker_controller.py`, `tracker_view.py`, workout templates, workout and calculator tests |
-| Student 3: [name] | `feature/meals` | FR-08, FR-09, FR-10 | `meal.py`, `food_item.py`, `meal_controller.py`, `meal_view.py`, meal templates, `base.html`, `style.css`, `conftest.py`, this report |
+| Student 1: youssef abdelaal | `feature/accounts` | FR-01, FR-02, FR-03 | `config.py`, `app.py`, `auth_utils.py`, `form_utils.py`, `user.py`, `auth_controller.py`, `auth_view.py`, account templates, `test_auth.py` |
+| Student 2: Eyad Al-Saeed Ahmed  | `feature/workouts` | FR-04, FR-05, FR-06, FR-07 | `csv_store.py`, `workout.py`, `health_calculator.py`, `tracker_controller.py`, `tracker_view.py`, workout templates, workout and calculator tests |
+| Student 3: Eyad Eslam Ibrahim | `feature/meals` | FR-08, FR-09, FR-10 | `meal.py`, `food_item.py`, `meal_controller.py`, `meal_view.py`, meal templates, `base.html`, `style.css`, `conftest.py`, this report |
 
-Pull requests: Student 1 [link], Student 2 [link], Student 3 [link]. All branches were merged into the main branch and none was deleted.
+Pull requests: Student 1 youssef abdelaal, Student 2 Eyad Al-Saeed Ahmed, Student 3Eyad Eslam Ibrahim. All branches were merged into the main branch and none was deleted.
 
 ## 7. Differences from the Phase 3 design and limitations
 
