@@ -1,0 +1,4 @@
+mealId,userId,date,mealType
+1,1,2026-11-25,breakfast
+2,1,2026-11-25,lunch
+3,1,2026-11-26,dinner
