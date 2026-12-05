@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Delete workout - Health Tracker{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Delete this workout?</h1>
+  <p>{{ workout.activity }} on {{ workout.date }} ({{ workout.minutes }} minutes). This cannot be undone.</p>
+  <form method="post" class="actions">
+    <button type="submit" class="danger">Yes, delete</button>
+    <a class="btn secondary" href="{{ url_for('tracker.history') }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

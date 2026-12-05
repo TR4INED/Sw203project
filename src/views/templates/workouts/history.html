@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Workouts - Health Tracker{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Workout history</h1>
+  <div class="actions"><a class="btn" href="{{ url_for('tracker.add_workout') }}">Record a workout</a></div>
+</div>
+{% if workouts %}
+<table>
+  <thead><tr><th>Date</th><th>Activity</th><th>Minutes</th><th>Intensity</th><th>Calories burned (estimate)</th><th></th></tr></thead>
+  <tbody>
+  {% for w in workouts %}
+    <tr>
+      <td>{{ w.date }}</td>
+      <td>{{ w.activity }}{% if w.notes %}<br><span class="muted">{{ w.notes }}</span>{% endif %}</td>
+      <td>{{ w.minutes }}</td>
+      <td>{{ w.intensity|capitalize }}</td>
+      <td>{% if w.calories is not none %}about {{ '%.0f'|format(w.calories) }} kcal{% else %}<span class="muted">not available</span>{% endif %}</td>
+      <td>
+        <a href="{{ url_for('tracker.edit_workout', workout_id=w.workout_id) }}">Edit</a> |
+        <a href="{{ url_for('tracker.delete_workout', workout_id=w.workout_id) }}">Delete</a>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="muted">Calorie values are estimates, not exact measurements.</p>
+{% else %}
+<div class="card"><p>You have not recorded any workouts yet.</p></div>
+{% endif %}
+{% endblock %}
