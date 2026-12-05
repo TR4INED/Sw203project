@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - Health Tracker{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ title }}</h1>
+  {% if errors %}<ul class="errors">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  <form method="post" class="form" novalidate>
+    <label for="activity">Activity</label>
+    <input id="activity" name="activity" list="activity-list" value="{{ form.get('activity', '') }}" required>
+    <datalist id="activity-list">
+      {% for a in activities %}<option value="{{ a|capitalize }}">{% endfor %}
+    </datalist>
+    <p class="hint">Pick a suggestion to get a calorie estimate, or type your own activity.</p>
+    <label for="date">Date</label>
+    <input id="date" name="date" type="date" max="{{ today }}" value="{{ form.get('date', '') }}" required>
+    <label for="minutes">Duration (minutes)</label>
+    <input id="minutes" name="minutes" inputmode="numeric" value="{{ form.get('minutes', '') }}" required>
+    <label for="intensity">Intensity</label>
+    <select id="intensity" name="intensity">
+      {% for level in ['low', 'medium', 'high'] %}
+        <option value="{{ level }}" {% if form.get('intensity') == level %}selected{% endif %}>{{ level|capitalize }}</option>
+      {% endfor %}
+    </select>
+    <label for="reps">Repetitions (optional)</label>
+    <input id="reps" name="reps" inputmode="numeric" value="{{ form.get('reps', '') }}">
+    <label for="notes">Notes (optional)</label>
+    <textarea id="notes" name="notes" rows="3">{{ form.get('notes', '') }}</textarea>
+    <div class="actions">
+      <button type="submit">Save workout</button>
+      <a href="{{ url_for('tracker.history') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

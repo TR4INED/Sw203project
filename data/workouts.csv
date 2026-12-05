@@ -1,0 +1,4 @@
+workoutId,userId,activity,date,minutes,intensity,reps,notes,calories
+1,1,Running,2026-11-23,30,medium,,Morning jog,352.8
+2,1,Strength training,2026-11-24,45,medium,24,Upper body,270.0
+3,1,Walking,2026-11-25,40,low,,,134.4
