@@ -1,0 +1,6 @@
+itemId,mealId,name,quantity,serving,calories
+1,1,Oats,1,1 bowl,300
+2,1,Banana,2,1 medium,180
+3,2,Grilled chicken,1,1 plate,520
+4,2,Rice,1,1 cup,200
+5,3,Pasta,1,1 plate,650

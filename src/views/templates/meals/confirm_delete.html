@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Delete meal - Health Tracker{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Delete this meal?</h1>
+  <p>{{ meal.meal_type|capitalize }} on {{ meal.date }} with {{ items|length }} food item(s). This cannot be undone.</p>
+  <form method="post" class="actions">
+    <button type="submit" class="danger">Yes, delete</button>
+    <a class="btn secondary" href="{{ url_for('meal.view_meals', date=meal.date) }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

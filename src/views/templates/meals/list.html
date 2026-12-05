@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Meals - Health Tracker{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Meals</h1>
+  <form method="get" class="form actions">
+    <label for="date">Date</label>
+    <input id="date" name="date" type="date" value="{{ day }}" style="width:auto">
+    <button type="submit">Show</button>
+    <a class="btn" href="{{ url_for('meal.add_meal') }}">Record a meal</a>
+  </form>
+  <p class="total">Total for {{ day }}: {% if total is none %}<span class="muted">temporarily unavailable</span>{% else %}{{ total }} kcal{% endif %}</p>
+</div>
+
+{% for meal, items, meal_total in meals %}
+<div class="card">
+  <h2>{{ meal.meal_type|capitalize }} <span class="muted">({{ meal_total }} kcal)</span></h2>
+  <table>
+    <thead><tr><th>Food</th><th>Quantity</th><th>Serving</th><th>Calories</th><th></th></tr></thead>
+    <tbody>
+    {% for item in items %}
+      <tr>
+        <td>{{ item.name }}</td><td>{{ item.quantity }}</td><td>{{ item.serving }}</td><td>{{ item.calories }}</td>
+        <td>
+          <form method="post" class="inline"
+                action="{{ url_for('meal.delete_item', meal_id=meal.meal_id, item_id=item.item_id) }}"
+                onsubmit="return confirm('Remove this food item?');">
+            <button type="submit" class="danger">Remove</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="actions">
+    <a class="btn secondary" href="{{ url_for('meal.edit_meal', meal_id=meal.meal_id) }}">Edit meal</a>
+    <a class="btn danger" href="{{ url_for('meal.delete_meal', meal_id=meal.meal_id) }}">Delete meal</a>
+  </div>
+</div>
+{% else %}
+{% if total is not none %}<div class="card"><p>No meals have been recorded for this date.</p></div>{% endif %}
+{% endfor %}
+{% endblock %}
