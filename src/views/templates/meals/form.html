@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - Health Tracker{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ title }}</h1>
+  {% if errors %}<ul class="errors">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  <form method="post" class="form" novalidate>
+    <label for="date">Date</label>
+    <input id="date" name="date" type="date" max="{{ today }}" value="{{ form.get('date', '') }}" required>
+    <label for="meal_type">Meal type</label>
+    <select id="meal_type" name="meal_type">
+      {% for t in meal_types %}
+        <option value="{{ t }}" {% if form.get('meal_type') == t %}selected{% endif %}>{{ t|capitalize }}</option>
+      {% endfor %}
+    </select>
+
+    <h2>Food items</h2>
+    <p class="hint">Enter the calories for the quantity you ate. Leave a row empty to ignore it.</p>
+    <div class="item-row item-head"><span>Food</span><span>Quantity</span><span>Serving size</span><span>Calories</span></div>
+    <div id="items">
+      {% for r in rows %}
+      <div class="item-row">
+        <input name="item_name" aria-label="Food name" value="{{ r.name }}">
+        <input name="quantity" aria-label="Quantity" inputmode="decimal" value="{{ r.quantity }}">
+        <input name="serving" aria-label="Serving size" value="{{ r.serving }}">
+        <input name="calories" aria-label="Calories" inputmode="numeric" value="{{ r.calories }}">
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" class="btn secondary" id="add-row">Add another food</button>
+
+    <div class="actions">
+      <button type="submit">Save meal</button>
+      <a href="{{ url_for('meal.view_meals') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+<script>
+  document.getElementById('add-row').addEventListener('click', function () {
+    var first = document.querySelector('#items .item-row');
+    var copy = first.cloneNode(true);
+    copy.querySelectorAll('input').forEach(function (input) { input.value = ''; });
+    document.getElementById('items').appendChild(copy);
+  });
+</script>
+{% endblock %}
