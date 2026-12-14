@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="d8cdd1e2-bdfb-4045-9eec-c2c43bef531e" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/.gitignore" beforeDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="youssef-abdelaal_phase2" />
+      </map>
+    </option>
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.0001697929844164" />
+      <entry key="MS500" value="1.5499260493167117" />
+      <entry key="S2" value="4.2135983494764595" />
+      <entry key="S5" value="5.662561729235881" />
+      <entry key="S10" value="6.286963901429463" />
+      <entry key="S30" value="6.751690828418454" />
+      <entry key="S60" value="6.874464366057665" />
+      <entry key="M2" value="6.936882870036771" />
+      <entry key="M5" value="6.974668788636163" />
+      <entry key="M10" value="6.987320290491865" />
+      <entry key="M15" value="6.9915437228815955" />
+      <entry key="M30" value="6.99577029190113" />
+      <entry key="H1" value="6.997884753412474" />
+      <entry key="H2" value="6.998942278552561" />
+      <entry key="H4" value="6.9994711147354645" />
+      <entry key="D1" value="6.999911849047261" />
+      <entry key="W1" value="6.999987406923272" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="0.0" />
+      <entry key="M15" value="0.0" />
+      <entry key="M30" value="0.0" />
+      <entry key="H1" value="0.0" />
+      <entry key="H2" value="0.0" />
+      <entry key="H4" value="0.0" />
+      <entry key="D1" value="0.0" />
+      <entry key="W1" value="0.0" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.9594251701537767" />
+      <entry key="MS500" value="1.534900836016669" />
+      <entry key="S2" value="4.198175276538337" />
+      <entry key="S5" value="5.653359775745302" />
+      <entry key="S10" value="6.281673711310588" />
+      <entry key="S30" value="6.749752421506062" />
+      <entry key="S60" value="6.873471775717534" />
+      <entry key="M2" value="6.936380608959358" />
+      <entry key="M5" value="6.974466436874465" />
+      <entry key="M10" value="6.98721887208562" />
+      <entry key="M15" value="6.9914760566192795" />
+      <entry key="M30" value="6.995736431749953" />
+      <entry key="H1" value="6.997867816577325" />
+      <entry key="H2" value="6.998933808444527" />
+      <entry key="H4" value="6.999466879258762" />
+      <entry key="D1" value="6.9999111430757655" />
+      <entry key="W1" value="6.999987306068764" />
+    </decayedShown>
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ASKED_SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "git-widget-placeholder": "main",
+    "node.js.selected.package.tslint": "(autodetect)"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="D:\files\Sw203project" />
+      <recent name="D:\files\Sw203project\deployment" />
+      <recent name="D:\files\Sw203project\data" />
+      <recent name="D:\files\Sw203project\src\views\templates" />
+    </key>
+  </component>
+  <component name="TaskManager">
+    <servers />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State>
+              <option name="FILTERS">
+                <map>
+                  <entry key="branch">
+                    <value>
+                      <list>
+                        <option value="origin/main" />
+                      </list>
+                    </value>
+                  </entry>
+                </map>
+              </option>
+            </State>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>

@@ -1,0 +1,463 @@
+Index: src/views/templates/base.html
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><!doctype html>\r\n<html lang=\"en\">\r\n<head>\r\n  <meta charset=\"utf-8\">\r\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\r\n  <title>{% block title %}Health &amp; Fitness Tracker{% endblock %}</title>\r\n  <link rel=\"stylesheet\" href=\"{{ url_for('static', filename='style.css') }}\">\r\n</head>\r\n<body>\r\n  <header class=\"topbar\">\r\n    <a class=\"brand\" href=\"{{ url_for('auth.home') }}\">Health Tracker</a>\r\n    <nav>\r\n      {% if current_user %}\r\n        {% for order, label, endpoint in config['NAV'] %}\r\n          <a href=\"{{ url_for(endpoint) }}\">{{ label }}</a>\r\n        {% endfor %}\r\n        <form method=\"post\" action=\"{{ url_for('auth.logout') }}\" class=\"inline\">\r\n          <button type=\"submit\" class=\"link\">Log out ({{ current_user.name }})</button>\r\n        </form>\r\n      {% endif %}\r\n    </nav>\r\n  </header>\r\n\r\n  <main>\r\n    {% with messages = get_flashed_messages(with_categories=true) %}\r\n      {% for category, message in messages %}\r\n        <div class=\"flash {{ category }}\">{{ message }}</div>\r\n      {% endfor %}\r\n    {% endwith %}\r\n    {% block content %}{% endblock %}\r\n  </main>\r\n\r\n  <footer>\r\n    Results are estimates for general information only and are not medical advice.\r\n  </footer>\r\n</body>\r\n</html>\r\n
+===================================================================
+diff --git a/src/views/templates/base.html b/src/views/templates/base.html
+--- a/src/views/templates/base.html	(revision 2070d71a8e4f4eac1fe6b1f0d57183180b75506d)
++++ b/src/views/templates/base.html	(date 1797230567307)
+@@ -5,6 +5,7 @@
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <title>{% block title %}Health &amp; Fitness Tracker{% endblock %}</title>
+   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
++  {% block head %}{% endblock %}
+ </head>
+ <body>
+   <header class="topbar">
+Index: deployment/README.md
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+># Deployment and setup\r\n\r\nThe Smart Health & Fitness Tracker is a local Flask web application. It needs Python 3.10 or newer and no database server: all data is stored in CSV files in the `data/` folder.\r\n\r\n## Install\r\n\r\n```bash\r\n# from the repository root\r\npython -m venv venv\r\nsource venv/bin/activate          # Windows: venv\\Scripts\\activate\r\npip install -r deployment/requirements.txt\r\n```\r\n\r\n## Run\r\n\r\n```bash\r\npython src/app.py\r\n```\r\n\r\nOpen http://127.0.0.1:5000 in a browser.\r\n\r\n## Demo account (seed data)\r\n\r\nThe `data/` folder contains sample data so the application can be tried straight away.\r\n\r\n| Email | Password |\r\n|---|---|\r\n| demo@example.com | Demo1234 |\r\n\r\nYou can also create your own account on the Register page.\r\n\r\n## Run the tests\r\n\r\n```bash\r\npython -m pytest\r\n```\r\n\r\nThe tests use a temporary data folder, so they never change the files in `data/`.\r\n\r\n## Configuration\r\n\r\n| Setting | Environment variable | Default |\r\n|---|---|---|\r\n| Secret key for sessions | `SECRET_KEY` | `dev-secret-change-me` (change it outside development) |\r\n| Folder with the CSV files | `DATA_DIR` | `data/` in the repository root |\r\n\r\n## Data files\r\n\r\n| File | Content |\r\n|---|---|\r\n| `data/users.csv` | Registered users and their profile (passwords are stored hashed) |\r\n| `data/workouts.csv` | Logged workouts with the estimated calories |\r\n| `data/meals.csv` | Logged meals |\r\n| `data/food_items.csv` | Food items of each meal |\r\n\r\nEach file starts with a header row. If a file is missing, the application creates it with its header row. To start from a clean state, delete the CSV files you want to reset.\r\n
+===================================================================
+diff --git a/deployment/README.md b/deployment/README.md
+--- a/deployment/README.md	(revision 2070d71a8e4f4eac1fe6b1f0d57183180b75506d)
++++ b/deployment/README.md	(date 1797230567425)
+@@ -19,13 +19,16 @@
+ 
+ Open http://127.0.0.1:5000 in a browser.
+ 
++The pages are: Dashboard, Daily summary, Workouts, Routines, Meals, Progress, Goals, Shared routines and Profile.
++
+ ## Demo account (seed data)
+ 
+ The `data/` folder contains sample data so the application can be tried straight away.
+ 
+-| Email | Password |
+-|---|---|
+-| demo@example.com | Demo1234 |
++| Email | Password | Notes |
++|---|---|---|
++| demo@example.com | Demo1234 | Goals, routines, recent workouts and meals, a daily calorie target |
++| sara@example.com | Demo1234 | A second user, so the shared routine collection has something in it |
+ 
+ You can also create your own account on the Register page.
+ 
+@@ -52,5 +55,8 @@
+ | `data/workouts.csv` | Logged workouts with the estimated calories |
+ | `data/meals.csv` | Logged meals |
+ | `data/food_items.csv` | Food items of each meal |
++| `data/goals.csv` | Fitness goals and their status |
++| `data/routines.csv` | Workout routines and their publication state |
++| `data/routine_exercises.csv` | The exercises of each routine, in order |
+ 
+ Each file starts with a header row. If a file is missing, the application creates it with its header row. To start from a clean state, delete the CSV files you want to reset.
+Index: data/workouts.csv
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>workoutId,userId,activity,date,minutes,intensity,reps,notes,calories\r\n1,1,Running,2026-11-23,30,medium,,Morning jog,352.8\r\n2,1,Strength training,2026-11-24,45,medium,24,Upper body,270.0\r\n3,1,Walking,2026-11-25,40,low,,,134.4\r\n
+===================================================================
+diff --git a/data/workouts.csv b/data/workouts.csv
+--- a/data/workouts.csv	(revision 2070d71a8e4f4eac1fe6b1f0d57183180b75506d)
++++ b/data/workouts.csv	(date 1797230567409)
+@@ -2,3 +2,9 @@
+ 1,1,Running,2026-11-23,30,medium,,Morning jog,352.8
+ 2,1,Strength training,2026-11-24,45,medium,24,Upper body,270.0
+ 3,1,Walking,2026-11-25,40,low,,,134.4
++4,1,Strength training,2026-12-08,50,medium,30,Push day,300.0
++5,1,Running,2026-12-09,35,medium,,Intervals,411.6
++6,1,Cycling,2026-12-11,45,medium,,,367.2
++7,1,Strength training,2026-12-12,55,high,36,Leg day,396.0
++8,1,Walking,2026-12-13,30,low,,Evening walk,100.8
++9,1,Yoga,2026-12-13,25,medium,,Stretch and recover,84.0
+Index: data/meals.csv
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>mealId,userId,date,mealType\r\n1,1,2026-11-25,breakfast\r\n2,1,2026-11-25,lunch\r\n3,1,2026-11-26,dinner\r\n
+===================================================================
+diff --git a/data/meals.csv b/data/meals.csv
+--- a/data/meals.csv	(revision 2070d71a8e4f4eac1fe6b1f0d57183180b75506d)
++++ b/data/meals.csv	(date 1797230567409)
+@@ -2,3 +2,9 @@
+ 1,1,2026-11-25,breakfast
+ 2,1,2026-11-25,lunch
+ 3,1,2026-11-26,dinner
++4,1,2026-12-12,breakfast
++5,1,2026-12-12,lunch
++6,1,2026-12-12,dinner
++7,1,2026-12-13,breakfast
++8,1,2026-12-13,lunch
++9,1,2026-12-13,snack
+Index: .idea/workspace.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<project version=\"4\">\r\n  <component name=\"AutoImportSettings\">\r\n    <option name=\"autoReloadType\" value=\"SELECTIVE\" />\r\n  </component>\r\n  <component name=\"ChangeListManager\">\r\n    <list default=\"true\" id=\"9008722b-adc0-4437-b4e9-4f1a8b3d1d51\" name=\"Changes\" comment=\"Add account tests\" />\r\n    <option name=\"SHOW_DIALOG\" value=\"false\" />\r\n    <option name=\"HIGHLIGHT_CONFLICTS\" value=\"true\" />\r\n    <option name=\"HIGHLIGHT_NON_ACTIVE_CHANGELIST\" value=\"false\" />\r\n    <option name=\"LAST_RESOLUTION\" value=\"IGNORE\" />\r\n  </component>\r\n  <component name=\"Git.Settings\">\r\n    <favorite-branches>\r\n      <branch-storage>\r\n        <map>\r\n          <entry type=\"REMOTE\">\r\n            <value>\r\n              <list>\r\n                <branch-info repo=\"$PROJECT_DIR$\" source=\"origin/youssef-abdelaal\" />\r\n              </list>\r\n            </value>\r\n          </entry>\r\n        </map>\r\n      </branch-storage>\r\n    </favorite-branches>\r\n    <option name=\"INCOMING_COMMITS_CHECK_STRATEGY\" value=\"FETCH\" />\r\n    <option name=\"RECENT_BRANCH_BY_REPOSITORY\">\r\n      <map>\r\n        <entry key=\"$PROJECT_DIR$\" value=\"youssef-abdelaal\" />\r\n      </map>\r\n    </option>\r\n    <option name=\"RECENT_GIT_ROOT_PATH\" value=\"$PROJECT_DIR$\" />\r\n  </component>\r\n  <component name=\"GitHubPullRequestSearchHistory\">{\r\n  &quot;lastFilter&quot;: {\r\n    &quot;state&quot;: &quot;OPEN&quot;,\r\n    &quot;assignee&quot;: &quot;TR4INED&quot;\r\n  }\r\n}</component>\r\n  <component name=\"GithubPullRequestsUISettings\">{\r\n  &quot;selectedUrlAndAccountId&quot;: {\r\n    &quot;url&quot;: &quot;https://github.com/TR4INED/Sw203project&quot;,\r\n    &quot;accountId&quot;: &quot;5089b0ef-fc3a-40e3-a0cb-2996c7df0084&quot;\r\n  }\r\n}</component>\r\n  <component name=\"NextEditCompletionFeaturesState\">\r\n    <decayedCancelled>\r\n      <entry key=\"MS100\" value=\"1.0\" />\r\n      <entry key=\"MS500\" value=\"1.0\" />\r\n      <entry key=\"S2\" value=\"1.0\" />\r\n      <entry key=\"S5\" value=\"1.0\" />\r\n      <entry key=\"S10\" value=\"1.0\" />\r\n      <entry key=\"S30\" value=\"1.0\" />\r\n      <entry key=\"S60\" value=\"1.0\" />\r\n      <entry key=\"M2\" value=\"1.0\" />\r\n      <entry key=\"M5\" value=\"1.0\" />\r\n      <entry key=\"M10\" value=\"1.0\" />\r\n      <entry key=\"M15\" value=\"1.0\" />\r\n      <entry key=\"M30\" value=\"1.0\" />\r\n      <entry key=\"H1\" value=\"1.0\" />\r\n      <entry key=\"H2\" value=\"1.0\" />\r\n      <entry key=\"H4\" value=\"1.0\" />\r\n      <entry key=\"D1\" value=\"1.0\" />\r\n      <entry key=\"W1\" value=\"1.0\" />\r\n    </decayedCancelled>\r\n    <decayedSelected>\r\n      <entry key=\"MS100\" value=\"0.0\" />\r\n      <entry key=\"MS500\" value=\"0.0\" />\r\n      <entry key=\"S2\" value=\"0.0\" />\r\n      <entry key=\"S5\" value=\"0.0\" />\r\n      <entry key=\"S10\" value=\"0.0\" />\r\n      <entry key=\"S30\" value=\"0.0\" />\r\n      <entry key=\"S60\" value=\"0.0\" />\r\n      <entry key=\"M2\" value=\"0.0\" />\r\n      <entry key=\"M5\" value=\"0.0\" />\r\n      <entry key=\"M10\" value=\"0.0\" />\r\n      <entry key=\"M15\" value=\"0.0\" />\r\n      <entry key=\"M30\" value=\"0.0\" />\r\n      <entry key=\"H1\" value=\"0.0\" />\r\n      <entry key=\"H2\" value=\"0.0\" />\r\n      <entry key=\"H4\" value=\"0.0\" />\r\n      <entry key=\"D1\" value=\"0.0\" />\r\n      <entry key=\"W1\" value=\"0.0\" />\r\n    </decayedSelected>\r\n    <decayedShown>\r\n      <entry key=\"MS100\" value=\"0.7737824967711949\" />\r\n      <entry key=\"MS500\" value=\"0.950000382874886\" />\r\n      <entry key=\"S2\" value=\"0.9872586443741826\" />\r\n      <entry key=\"S5\" value=\"0.9948838432045924\" />\r\n      <entry key=\"S10\" value=\"0.9974386413231605\" />\r\n      <entry key=\"S30\" value=\"0.9991454837844128\" />\r\n      <entry key=\"S60\" value=\"0.9995726505784424\" />\r\n      <entry key=\"M2\" value=\"0.9997863024559009\" />\r\n      <entry key=\"M5\" value=\"0.9999145155017389\" />\r\n      <entry key=\"M10\" value=\"0.9999572568373805\" />\r\n      <entry key=\"M15\" value=\"0.9999715043552523\" />\r\n      <entry key=\"M30\" value=\"0.9999857520761245\" />\r\n      <entry key=\"H1\" value=\"0.9999928760126866\" />\r\n      <entry key=\"H2\" value=\"0.9999964379999994\" />\r\n      <entry key=\"H4\" value=\"0.9999982189984137\" />\r\n      <entry key=\"D1\" value=\"0.999999703166182\" />\r\n      <entry key=\"W1\" value=\"0.9999999575951635\" />\r\n    </decayedShown>\r\n  </component>\r\n  <component name=\"ProjectColorInfo\">{\r\n  &quot;associatedIndex&quot;: 0,\r\n  &quot;fromUser&quot;: false\r\n}</component>\r\n  <component name=\"ProjectId\" id=\"3N1NSDIf2nUry6ZL0EwOmRXEMQM\" />\r\n  <component name=\"ProjectLevelVcsManager\">\r\n    <ConfirmationsSetting value=\"2\" id=\"Add\" />\r\n  </component>\r\n  <component name=\"ProjectViewState\">\r\n    <option name=\"hideEmptyMiddlePackages\" value=\"true\" />\r\n    <option name=\"showLibraryContents\" value=\"true\" />\r\n  </component>\r\n  <component name=\"PropertiesComponent\">{\r\n  &quot;keyToString&quot;: {\r\n    &quot;ASKED_SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,\r\n    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,\r\n    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,\r\n    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,\r\n    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,\r\n    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,\r\n    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,\r\n    &quot;git.auto.fetch.suggestion.counter&quot;: &quot;1&quot;,\r\n    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,\r\n    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,\r\n    &quot;last_opened_file_path&quot;: &quot;D:/Sw203project/tests&quot;,\r\n    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,\r\n    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,\r\n    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,\r\n    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,\r\n    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,\r\n    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,\r\n    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,\r\n    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;\r\n  }\r\n}</component>\r\n  <component name=\"RecentsManager\">\r\n    <key name=\"CopyFile.RECENT_KEYS\">\r\n      <recent name=\"D:\\Sw203project\\tests\" />\r\n      <recent name=\"D:\\Sw203project\\src\\controllers\" />\r\n      <recent name=\"D:\\Sw203project\\src\\views\\templates\" />\r\n      <recent name=\"D:\\Sw203project\\src\\views\\auth\" />\r\n      <recent name=\"D:\\Sw203project\\src\\views\" />\r\n    </key>\r\n    <key name=\"MoveFile.RECENT_KEYS\">\r\n      <recent name=\"D:\\Sw203project\\src\\views\\templates\" />\r\n    </key>\r\n  </component>\r\n  <component name=\"RunManager\">\r\n    <configuration default=\"true\" type=\"PythonConfigurationType\" factoryName=\"Python\">\r\n      <module name=\"Sw203project\" />\r\n      <option name=\"ENV_FILES\" value=\"\" />\r\n      <option name=\"INTERPRETER_OPTIONS\" value=\"\" />\r\n      <option name=\"PARENT_ENVS\" value=\"true\" />\r\n      <envs>\r\n        <env name=\"PYTHONUNBUFFERED\" value=\"1\" />\r\n      </envs>\r\n      <option name=\"SDK_HOME\" value=\"\" />\r\n      <option name=\"WORKING_DIRECTORY\" value=\"\" />\r\n      <option name=\"IS_MODULE_SDK\" value=\"false\" />\r\n      <option name=\"ADD_CONTENT_ROOTS\" value=\"true\" />\r\n      <option name=\"ADD_SOURCE_ROOTS\" value=\"true\" />\r\n      <option name=\"DEBUG_JUST_MY_CODE\" value=\"false\" />\r\n      <option name=\"RUN_TOOL\" value=\"\" />\r\n      <option name=\"SCRIPT_NAME\" value=\"\" />\r\n      <option name=\"PARAMETERS\" value=\"\" />\r\n      <option name=\"SHOW_COMMAND_LINE\" value=\"false\" />\r\n      <option name=\"EMULATE_TERMINAL\" value=\"false\" />\r\n      <option name=\"MODULE_MODE\" value=\"false\" />\r\n      <option name=\"REDIRECT_INPUT\" value=\"false\" />\r\n      <option name=\"INPUT_FILE\" value=\"\" />\r\n      <method v=\"2\" />\r\n    </configuration>\r\n    <configuration default=\"true\" type=\"Tox\" factoryName=\"Tox\">\r\n      <module name=\"Sw203project\" />\r\n      <option name=\"ENV_FILES\" value=\"\" />\r\n      <option name=\"INTERPRETER_OPTIONS\" value=\"\" />\r\n      <option name=\"PARENT_ENVS\" value=\"true\" />\r\n      <option name=\"SDK_HOME\" value=\"\" />\r\n      <option name=\"WORKING_DIRECTORY\" value=\"\" />\r\n      <option name=\"IS_MODULE_SDK\" value=\"false\" />\r\n      <option name=\"ADD_CONTENT_ROOTS\" value=\"true\" />\r\n      <option name=\"ADD_SOURCE_ROOTS\" value=\"true\" />\r\n      <option name=\"DEBUG_JUST_MY_CODE\" value=\"false\" />\r\n      <option name=\"RUN_TOOL\" value=\"\" />\r\n      <method v=\"2\" />\r\n    </configuration>\r\n    <configuration default=\"true\" type=\"docs\" factoryName=\"Docutils task\">\r\n      <module name=\"Sw203project\" />\r\n      <option name=\"ENV_FILES\" value=\"\" />\r\n      <option name=\"INTERPRETER_OPTIONS\" value=\"\" />\r\n      <option name=\"PARENT_ENVS\" value=\"true\" />\r\n      <option name=\"SDK_HOME\" value=\"\" />\r\n      <option name=\"WORKING_DIRECTORY\" value=\"\" />\r\n      <option name=\"IS_MODULE_SDK\" value=\"false\" />\r\n      <option name=\"ADD_CONTENT_ROOTS\" value=\"true\" />\r\n      <option name=\"ADD_SOURCE_ROOTS\" value=\"true\" />\r\n      <option name=\"DEBUG_JUST_MY_CODE\" value=\"false\" />\r\n      <option name=\"RUN_TOOL\" value=\"\" />\r\n      <option name=\"docutils_input_file\" value=\"\" />\r\n      <option name=\"docutils_output_file\" value=\"\" />\r\n      <option name=\"docutils_params\" value=\"\" />\r\n      <option name=\"docutils_task\" value=\"\" />\r\n      <option name=\"docutils_open_in_browser\" value=\"false\" />\r\n      <method v=\"2\" />\r\n    </configuration>\r\n    <configuration default=\"true\" type=\"docs\" factoryName=\"Sphinx task\">\r\n      <module name=\"Sw203project\" />\r\n      <option name=\"ENV_FILES\" value=\"\" />\r\n      <option name=\"INTERPRETER_OPTIONS\" value=\"\" />\r\n      <option name=\"PARENT_ENVS\" value=\"true\" />\r\n      <option name=\"SDK_HOME\" value=\"\" />\r\n      <option name=\"WORKING_DIRECTORY\" value=\"\" />\r\n      <option name=\"IS_MODULE_SDK\" value=\"false\" />\r\n      <option name=\"ADD_CONTENT_ROOTS\" value=\"true\" />\r\n      <option name=\"ADD_SOURCE_ROOTS\" value=\"true\" />\r\n      <option name=\"DEBUG_JUST_MY_CODE\" value=\"false\" />\r\n      <option name=\"RUN_TOOL\" value=\"\" />\r\n      <option name=\"docutils_input_file\" value=\"\" />\r\n      <option name=\"docutils_output_file\" value=\"\" />\r\n      <option name=\"docutils_params\" value=\"\" />\r\n      <option name=\"docutils_task\" value=\"\" />\r\n      <option name=\"docutils_open_in_browser\" value=\"false\" />\r\n      <method v=\"2\" />\r\n    </configuration>\r\n  </component>\r\n  <component name=\"SharedIndexes\">\r\n    <attachedChunks>\r\n      <set>\r\n        <option value=\"bundled-python-sdk-6fa658e1df1a-5bd6d13a2a75-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-262.8665.369\" />\r\n      </set>\r\n    </attachedChunks>\r\n  </component>\r\n  <component name=\"TaskManager\">\r\n    <task active=\"true\" id=\"Default\" summary=\"Default task\">\r\n      <changelist id=\"9008722b-adc0-4437-b4e9-4f1a8b3d1d51\" name=\"Changes\" comment=\"\" />\r\n      <created>1796410612619</created>\r\n      <option name=\"number\" value=\"Default\" />\r\n      <option name=\"presentableId\" value=\"Default\" />\r\n      <updated>1796410612619</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00001\" summary=\"Add app configuration and Flask app factory 2\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1796410856649</created>\r\n      <option name=\"number\" value=\"00001\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00001\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1796410856649</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00002\" summary=\"Add controller auto-registration and shared helpers\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1796411043750</created>\r\n      <option name=\"number\" value=\"00002\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00002\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1796411043750</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00003\" summary=\"Add User model and sample user data\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1796411132697</created>\r\n      <option name=\"number\" value=\"00003\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00003\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1796411132697</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00004\" summary=\"Add AuthView with registration, login, profile and dashboard pages\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1796411307662</created>\r\n      <option name=\"number\" value=\"00004\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00004\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1796411307662</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00005\" summary=\"Add AuthController for registration, login, logout and profile (FR-01 to FR-03)\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1796411348724</created>\r\n      <option name=\"number\" value=\"00005\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00005\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1796411348724</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00006\" summary=\"Add account tests\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1796411389710</created>\r\n      <option name=\"number\" value=\"00006\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00006\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1796411389710</updated>\r\n    </task>\r\n    <option name=\"localTasksCounter\" value=\"7\" />\r\n    <servers />\r\n  </component>\r\n  <component name=\"TypeScriptGeneratedFilesManager\">\r\n    <option name=\"version\" value=\"3\" />\r\n  </component>\r\n  <component name=\"VcsManagerConfiguration\">\r\n    <MESSAGE value=\"Add app configuration and Flask app factory 2\" />\r\n    <MESSAGE value=\"Add controller auto-registration and shared helpers\" />\r\n    <MESSAGE value=\"Add User model and sample user data\" />\r\n    <MESSAGE value=\"Add AuthView with registration, login, profile and dashboard pages\" />\r\n    <MESSAGE value=\"Add AuthController for registration, login, logout and profile (FR-01 to FR-03)\" />\r\n    <MESSAGE value=\"Add account tests\" />\r\n    <option name=\"LAST_COMMIT_MESSAGE\" value=\"Add account tests\" />\r\n  </component>\r\n</project>
+===================================================================
+diff --git a/.idea/workspace.xml b/.idea/workspace.xml
+--- a/.idea/workspace.xml	(revision 2070d71a8e4f4eac1fe6b1f0d57183180b75506d)
++++ b/.idea/workspace.xml	(date 1797252300407)
+@@ -4,32 +4,21 @@
+     <option name="autoReloadType" value="SELECTIVE" />
+   </component>
+   <component name="ChangeListManager">
+-    <list default="true" id="9008722b-adc0-4437-b4e9-4f1a8b3d1d51" name="Changes" comment="Add account tests" />
++    <list default="true" id="58ec2640-cfe9-41b2-8622-5ec3f965d41f" name="Changes" comment="">
++      <change beforePath="$PROJECT_DIR$/.idea/.gitignore" beforeDir="false" />
++      <change beforePath="$PROJECT_DIR$/.idea/Sw203project.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/Sw203project.iml" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/data/food_items.csv" beforeDir="false" afterPath="$PROJECT_DIR$/data/food_items.csv" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/data/meals.csv" beforeDir="false" afterPath="$PROJECT_DIR$/data/meals.csv" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/data/users.csv" beforeDir="false" afterPath="$PROJECT_DIR$/data/users.csv" afterDir="false" />
++    </list>
+     <option name="SHOW_DIALOG" value="false" />
+     <option name="HIGHLIGHT_CONFLICTS" value="true" />
+     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+     <option name="LAST_RESOLUTION" value="IGNORE" />
+   </component>
+   <component name="Git.Settings">
+-    <favorite-branches>
+-      <branch-storage>
+-        <map>
+-          <entry type="REMOTE">
+-            <value>
+-              <list>
+-                <branch-info repo="$PROJECT_DIR$" source="origin/youssef-abdelaal" />
+-              </list>
+-            </value>
+-          </entry>
+-        </map>
+-      </branch-storage>
+-    </favorite-branches>
+-    <option name="INCOMING_COMMITS_CHECK_STRATEGY" value="FETCH" />
+-    <option name="RECENT_BRANCH_BY_REPOSITORY">
+-      <map>
+-        <entry key="$PROJECT_DIR$" value="youssef-abdelaal" />
+-      </map>
+-    </option>
+     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+   </component>
+   <component name="GitHubPullRequestSearchHistory">{
+@@ -44,114 +33,43 @@
+     &quot;accountId&quot;: &quot;5089b0ef-fc3a-40e3-a0cb-2996c7df0084&quot;
+   }
+ }</component>
+-  <component name="NextEditCompletionFeaturesState">
+-    <decayedCancelled>
+-      <entry key="MS100" value="1.0" />
+-      <entry key="MS500" value="1.0" />
+-      <entry key="S2" value="1.0" />
+-      <entry key="S5" value="1.0" />
+-      <entry key="S10" value="1.0" />
+-      <entry key="S30" value="1.0" />
+-      <entry key="S60" value="1.0" />
+-      <entry key="M2" value="1.0" />
+-      <entry key="M5" value="1.0" />
+-      <entry key="M10" value="1.0" />
+-      <entry key="M15" value="1.0" />
+-      <entry key="M30" value="1.0" />
+-      <entry key="H1" value="1.0" />
+-      <entry key="H2" value="1.0" />
+-      <entry key="H4" value="1.0" />
+-      <entry key="D1" value="1.0" />
+-      <entry key="W1" value="1.0" />
+-    </decayedCancelled>
+-    <decayedSelected>
+-      <entry key="MS100" value="0.0" />
+-      <entry key="MS500" value="0.0" />
+-      <entry key="S2" value="0.0" />
+-      <entry key="S5" value="0.0" />
+-      <entry key="S10" value="0.0" />
+-      <entry key="S30" value="0.0" />
+-      <entry key="S60" value="0.0" />
+-      <entry key="M2" value="0.0" />
+-      <entry key="M5" value="0.0" />
+-      <entry key="M10" value="0.0" />
+-      <entry key="M15" value="0.0" />
+-      <entry key="M30" value="0.0" />
+-      <entry key="H1" value="0.0" />
+-      <entry key="H2" value="0.0" />
+-      <entry key="H4" value="0.0" />
+-      <entry key="D1" value="0.0" />
+-      <entry key="W1" value="0.0" />
+-    </decayedSelected>
+-    <decayedShown>
+-      <entry key="MS100" value="0.7737824967711949" />
+-      <entry key="MS500" value="0.950000382874886" />
+-      <entry key="S2" value="0.9872586443741826" />
+-      <entry key="S5" value="0.9948838432045924" />
+-      <entry key="S10" value="0.9974386413231605" />
+-      <entry key="S30" value="0.9991454837844128" />
+-      <entry key="S60" value="0.9995726505784424" />
+-      <entry key="M2" value="0.9997863024559009" />
+-      <entry key="M5" value="0.9999145155017389" />
+-      <entry key="M10" value="0.9999572568373805" />
+-      <entry key="M15" value="0.9999715043552523" />
+-      <entry key="M30" value="0.9999857520761245" />
+-      <entry key="H1" value="0.9999928760126866" />
+-      <entry key="H2" value="0.9999964379999994" />
+-      <entry key="H4" value="0.9999982189984137" />
+-      <entry key="D1" value="0.999999703166182" />
+-      <entry key="W1" value="0.9999999575951635" />
+-    </decayedShown>
+-  </component>
+   <component name="ProjectColorInfo">{
+-  &quot;associatedIndex&quot;: 0,
++  &quot;associatedIndex&quot;: 2,
+   &quot;fromUser&quot;: false
+ }</component>
+-  <component name="ProjectId" id="3N1NSDIf2nUry6ZL0EwOmRXEMQM" />
+-  <component name="ProjectLevelVcsManager">
+-    <ConfirmationsSetting value="2" id="Add" />
+-  </component>
++  <component name="ProjectId" id="3N4JZIxh1ua8iPDMtbGmCOrvqr7" />
+   <component name="ProjectViewState">
+     <option name="hideEmptyMiddlePackages" value="true" />
+     <option name="showLibraryContents" value="true" />
+   </component>
+   <component name="PropertiesComponent">{
+   &quot;keyToString&quot;: {
+-    &quot;ASKED_SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+     &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
++    &quot;Python.python -m venv venv.executor&quot;: &quot;Run&quot;,
++    &quot;Python.python src/app.py.executor&quot;: &quot;Run&quot;,
+     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+     &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+     &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+     &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
+-    &quot;git.auto.fetch.suggestion.counter&quot;: &quot;1&quot;,
+-    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
++    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+     &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+-    &quot;last_opened_file_path&quot;: &quot;D:/Sw203project/tests&quot;,
++    &quot;last_opened_file_path&quot;: &quot;D:/files/Sw203project&quot;,
+     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+-    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
+     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+-    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
+     &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+     &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+     &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;
+   }
+ }</component>
+-  <component name="RecentsManager">
+-    <key name="CopyFile.RECENT_KEYS">
+-      <recent name="D:\Sw203project\tests" />
+-      <recent name="D:\Sw203project\src\controllers" />
+-      <recent name="D:\Sw203project\src\views\templates" />
+-      <recent name="D:\Sw203project\src\views\auth" />
+-      <recent name="D:\Sw203project\src\views" />
+-    </key>
+-    <key name="MoveFile.RECENT_KEYS">
+-      <recent name="D:\Sw203project\src\views\templates" />
+-    </key>
++  <component name="RunAnythingCache">
++    <option name="myCommands">
++      <command value="pip install -r deployment/requirements.txt" />
++    </option>
+   </component>
+-  <component name="RunManager">
+-    <configuration default="true" type="PythonConfigurationType" factoryName="Python">
++  <component name="RunManager" selected="Python.python src/app.py">
++    <configuration name="python -m venv venv" type="PythonConfigurationType" factoryName="Python" temporary="true">
+       <module name="Sw203project" />
+       <option name="ENV_FILES" value="" />
+       <option name="INTERPRETER_OPTIONS" value="" />
+@@ -160,73 +78,51 @@
+         <env name="PYTHONUNBUFFERED" value="1" />
+       </envs>
+       <option name="SDK_HOME" value="" />
+-      <option name="WORKING_DIRECTORY" value="" />
+-      <option name="IS_MODULE_SDK" value="false" />
++      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
++      <option name="IS_MODULE_SDK" value="true" />
+       <option name="ADD_CONTENT_ROOTS" value="true" />
+       <option name="ADD_SOURCE_ROOTS" value="true" />
+       <option name="DEBUG_JUST_MY_CODE" value="false" />
+       <option name="RUN_TOOL" value="" />
+-      <option name="SCRIPT_NAME" value="" />
+-      <option name="PARAMETERS" value="" />
++      <option name="SCRIPT_NAME" value="venv" />
++      <option name="PARAMETERS" value="venv" />
+       <option name="SHOW_COMMAND_LINE" value="false" />
+       <option name="EMULATE_TERMINAL" value="false" />
+-      <option name="MODULE_MODE" value="false" />
++      <option name="MODULE_MODE" value="true" />
+       <option name="REDIRECT_INPUT" value="false" />
+       <option name="INPUT_FILE" value="" />
+       <method v="2" />
+     </configuration>
+-    <configuration default="true" type="Tox" factoryName="Tox">
++    <configuration name="python src/app.py" type="PythonConfigurationType" factoryName="Python" temporary="true">
+       <module name="Sw203project" />
+       <option name="ENV_FILES" value="" />
+       <option name="INTERPRETER_OPTIONS" value="" />
+       <option name="PARENT_ENVS" value="true" />
++      <envs>
++        <env name="PYTHONUNBUFFERED" value="1" />
++      </envs>
+       <option name="SDK_HOME" value="" />
+-      <option name="WORKING_DIRECTORY" value="" />
+-      <option name="IS_MODULE_SDK" value="false" />
++      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
++      <option name="IS_MODULE_SDK" value="true" />
+       <option name="ADD_CONTENT_ROOTS" value="true" />
+       <option name="ADD_SOURCE_ROOTS" value="true" />
+       <option name="DEBUG_JUST_MY_CODE" value="false" />
+       <option name="RUN_TOOL" value="" />
++      <option name="SCRIPT_NAME" value="src/app.py" />
++      <option name="PARAMETERS" value="" />
++      <option name="SHOW_COMMAND_LINE" value="false" />
++      <option name="EMULATE_TERMINAL" value="false" />
++      <option name="MODULE_MODE" value="false" />
++      <option name="REDIRECT_INPUT" value="false" />
++      <option name="INPUT_FILE" value="" />
+       <method v="2" />
+     </configuration>
+-    <configuration default="true" type="docs" factoryName="Docutils task">
+-      <module name="Sw203project" />
+-      <option name="ENV_FILES" value="" />
+-      <option name="INTERPRETER_OPTIONS" value="" />
+-      <option name="PARENT_ENVS" value="true" />
+-      <option name="SDK_HOME" value="" />
+-      <option name="WORKING_DIRECTORY" value="" />
+-      <option name="IS_MODULE_SDK" value="false" />
+-      <option name="ADD_CONTENT_ROOTS" value="true" />
+-      <option name="ADD_SOURCE_ROOTS" value="true" />
+-      <option name="DEBUG_JUST_MY_CODE" value="false" />
+-      <option name="RUN_TOOL" value="" />
+-      <option name="docutils_input_file" value="" />
+-      <option name="docutils_output_file" value="" />
+-      <option name="docutils_params" value="" />
+-      <option name="docutils_task" value="" />
+-      <option name="docutils_open_in_browser" value="false" />
+-      <method v="2" />
+-    </configuration>
+-    <configuration default="true" type="docs" factoryName="Sphinx task">
+-      <module name="Sw203project" />
+-      <option name="ENV_FILES" value="" />
+-      <option name="INTERPRETER_OPTIONS" value="" />
+-      <option name="PARENT_ENVS" value="true" />
+-      <option name="SDK_HOME" value="" />
+-      <option name="WORKING_DIRECTORY" value="" />
+-      <option name="IS_MODULE_SDK" value="false" />
+-      <option name="ADD_CONTENT_ROOTS" value="true" />
+-      <option name="ADD_SOURCE_ROOTS" value="true" />
+-      <option name="DEBUG_JUST_MY_CODE" value="false" />
+-      <option name="RUN_TOOL" value="" />
+-      <option name="docutils_input_file" value="" />
+-      <option name="docutils_output_file" value="" />
+-      <option name="docutils_params" value="" />
+-      <option name="docutils_task" value="" />
+-      <option name="docutils_open_in_browser" value="false" />
+-      <method v="2" />
+-    </configuration>
++    <recent_temporary>
++      <list>
++        <item itemvalue="Python.python src/app.py" />
++        <item itemvalue="Python.python -m venv venv" />
++      </list>
++    </recent_temporary>
+   </component>
+   <component name="SharedIndexes">
+     <attachedChunks>
+@@ -237,73 +133,15 @@
+   </component>
+   <component name="TaskManager">
+     <task active="true" id="Default" summary="Default task">
+-      <changelist id="9008722b-adc0-4437-b4e9-4f1a8b3d1d51" name="Changes" comment="" />
+-      <created>1796410612619</created>
++      <changelist id="58ec2640-cfe9-41b2-8622-5ec3f965d41f" name="Changes" comment="" />
++      <created>1796500459486</created>
+       <option name="number" value="Default" />
+       <option name="presentableId" value="Default" />
+-      <updated>1796410612619</updated>
+-    </task>
+-    <task id="LOCAL-00001" summary="Add app configuration and Flask app factory 2">
+-      <option name="closed" value="true" />
+-      <created>1796410856649</created>
+-      <option name="number" value="00001" />
+-      <option name="presentableId" value="LOCAL-00001" />
+-      <option name="project" value="LOCAL" />
+-      <updated>1796410856649</updated>
+-    </task>
+-    <task id="LOCAL-00002" summary="Add controller auto-registration and shared helpers">
+-      <option name="closed" value="true" />
+-      <created>1796411043750</created>
+-      <option name="number" value="00002" />
+-      <option name="presentableId" value="LOCAL-00002" />
+-      <option name="project" value="LOCAL" />
+-      <updated>1796411043750</updated>
+-    </task>
+-    <task id="LOCAL-00003" summary="Add User model and sample user data">
+-      <option name="closed" value="true" />
+-      <created>1796411132697</created>
+-      <option name="number" value="00003" />
+-      <option name="presentableId" value="LOCAL-00003" />
+-      <option name="project" value="LOCAL" />
+-      <updated>1796411132697</updated>
+-    </task>
+-    <task id="LOCAL-00004" summary="Add AuthView with registration, login, profile and dashboard pages">
+-      <option name="closed" value="true" />
+-      <created>1796411307662</created>
+-      <option name="number" value="00004" />
+-      <option name="presentableId" value="LOCAL-00004" />
+-      <option name="project" value="LOCAL" />
+-      <updated>1796411307662</updated>
+-    </task>
+-    <task id="LOCAL-00005" summary="Add AuthController for registration, login, logout and profile (FR-01 to FR-03)">
+-      <option name="closed" value="true" />
+-      <created>1796411348724</created>
+-      <option name="number" value="00005" />
+-      <option name="presentableId" value="LOCAL-00005" />
+-      <option name="project" value="LOCAL" />
+-      <updated>1796411348724</updated>
++      <updated>1796500459486</updated>
+     </task>
+-    <task id="LOCAL-00006" summary="Add account tests">
+-      <option name="closed" value="true" />
+-      <created>1796411389710</created>
+-      <option name="number" value="00006" />
+-      <option name="presentableId" value="LOCAL-00006" />
+-      <option name="project" value="LOCAL" />
+-      <updated>1796411389710</updated>
+-    </task>
+-    <option name="localTasksCounter" value="7" />
+     <servers />
+   </component>
+   <component name="TypeScriptGeneratedFilesManager">
+     <option name="version" value="3" />
+   </component>
+-  <component name="VcsManagerConfiguration">
+-    <MESSAGE value="Add app configuration and Flask app factory 2" />
+-    <MESSAGE value="Add controller auto-registration and shared helpers" />
+-    <MESSAGE value="Add User model and sample user data" />
+-    <MESSAGE value="Add AuthView with registration, login, profile and dashboard pages" />
+-    <MESSAGE value="Add AuthController for registration, login, logout and profile (FR-01 to FR-03)" />
+-    <MESSAGE value="Add account tests" />
+-    <option name="LAST_COMMIT_MESSAGE" value="Add account tests" />
+-  </component>
+ </project>
+\ No newline at end of file
+Index: data/food_items.csv
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>itemId,mealId,name,quantity,serving,calories\r\n1,1,Oats,1,1 bowl,300\r\n2,1,Banana,2,1 medium,180\r\n3,2,Grilled chicken,1,1 plate,520\r\n4,2,Rice,1,1 cup,200\r\n5,3,Pasta,1,1 plate,650\r\n
+===================================================================
+diff --git a/data/food_items.csv b/data/food_items.csv
+--- a/data/food_items.csv	(revision 2070d71a8e4f4eac1fe6b1f0d57183180b75506d)
++++ b/data/food_items.csv	(date 1797230567425)
+@@ -4,3 +4,12 @@
+ 3,2,Grilled chicken,1,1 plate,520
+ 4,2,Rice,1,1 cup,200
+ 5,3,Pasta,1,1 plate,650
++6,4,Oats,1,1 bowl,320
++7,4,Eggs,2,2 boiled,140
++8,5,Grilled chicken,1,1 plate,520
++9,5,Rice,1,1 cup,200
++10,6,Tuna sandwich,1,1 sandwich,410
++11,7,Greek yoghurt,1,200 g,180
++12,7,Banana,1,1 medium,90
++13,8,Beef and rice,1,1 plate,680
++14,9,Protein shake,1,1 scoop,120
