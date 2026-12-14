@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Daily summary - Health Tracker{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='goals.css') }}">{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Daily summary</h1>
+  <form method="get" class="form actions">
+    <label for="date">Date</label>
+    <input id="date" name="date" type="date" value="{{ day }}" style="width:auto">
+    <button type="submit">Show</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Workouts</h2>
+  {% if data.workouts == 'unavailable' %}
+    <p class="flash error">Your workout records are temporarily unavailable, so they are missing from this summary.</p>
+  {% elif data.workouts.count %}
+    <p class="total">{{ data.workouts.count }} workout(s) &middot; {{ data.workouts.minutes }} minutes</p>
+    <p>Estimated calories burned: <strong>{{ '%.0f'|format(data.workouts.calories) }} kcal</strong>
+      {% if data.workouts.estimated < data.workouts.count %}
+        <span class="muted">({{ data.workouts.count - data.workouts.estimated }} workout(s) have no estimate)</span>
+      {% endif %}
+    </p>
+    <table>
+      <thead><tr><th>Activity</th><th>Minutes</th><th>Calories (estimate)</th></tr></thead>
+      <tbody>
+      {% for w in data.workouts.entries %}
+        <tr>
+          <td>{{ w.activity }}</td>
+          <td>{{ w.minutes }}</td>
+          <td>{% if w.calories is not none %}about {{ '%.0f'|format(w.calories) }} kcal{% else %}<span class="muted">not available</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No workouts recorded on {{ day }}.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Nutrition</h2>
+  {% if data.nutrition == 'unavailable' %}
+    <p class="flash error">Your meal records are temporarily unavailable, so they are missing from this summary.</p>
+  {% elif data.nutrition.meals %}
+    <p class="total">{{ data.nutrition.intake }} kcal eaten</p>
+    <p class="muted">{{ data.nutrition.meals }} meal(s) recorded.{% if data.nutrition.skipped %} {{ data.nutrition.skipped }} food item(s) were left out because their calories are missing or invalid.{% endif %}</p>
+  {% else %}
+    <p>No meals recorded on {{ day }}.</p>
+  {% endif %}
+
+  <h3>Daily calorie target</h3>
+  {% if data.target is none %}
+    <p>You have not set a daily calorie target. <a href="{{ url_for('meal.view_meals', date=day) }}">Set one on the meals page</a> to compare your intake with it.</p>
+  {% elif data.target == 'unavailable' %}
+    <p class="muted">Target progress cannot be shown because the meal records are unavailable.</p>
+  {% elif data.target.exceeded %}
+    <p class="total">Target exceeded by {{ data.target.exceeded }} kcal</p>
+    <p class="muted">Target {{ data.target.target }} kcal, intake {{ data.target.intake }} kcal.</p>
+  {% else %}
+    <p class="total">{{ data.target.remaining }} kcal remaining</p>
+    <p class="muted">Target {{ data.target.target }} kcal, intake {{ data.target.intake }} kcal.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Goals</h2>
+  {% if data.goals == 'unavailable' %}
+    <p class="flash error">Your goals are temporarily unavailable, so they are missing from this summary.</p>
+  {% elif data.goals %}
+    <table>
+      <thead><tr><th>Goal</th><th>Progress</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for item in data.goals %}
+        <tr>
+          <td>{{ item.goal.type_label }}<br><span class="muted">target {{ item.goal.target_text() }}</span></td>
+          <td>{% if item.progress %}{{ item.progress.current }} ({{ item.progress.percent }}%){% if item.progress.met %} &middot; met{% endif %}{% else %}<span class="muted">unavailable</span>{% endif %}</td>
+          <td>{% if item.progress and item.progress.met %}On track{% else %}In progress{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>You have no active goals. <a href="{{ url_for('goal.create') }}">Create one</a> to track progress here.</p>
+  {% endif %}
+</div>
+{% endblock %}

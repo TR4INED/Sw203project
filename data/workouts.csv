@@ -2,3 +2,9 @@ workoutId,userId,activity,date,minutes,intensity,reps,notes,calories
 1,1,Running,2026-11-23,30,medium,,Morning jog,352.8
 2,1,Strength training,2026-11-24,45,medium,24,Upper body,270.0
 3,1,Walking,2026-11-25,40,low,,,134.4
+4,1,Strength training,2026-12-08,50,medium,30,Push day,300.0
+5,1,Running,2026-12-09,35,medium,,Intervals,411.6
+6,1,Cycling,2026-12-11,45,medium,,,367.2
+7,1,Strength training,2026-12-12,55,high,36,Leg day,396.0
+8,1,Walking,2026-12-13,30,low,,Evening walk,100.8
+9,1,Yoga,2026-12-13,25,medium,,Stretch and recover,84.0

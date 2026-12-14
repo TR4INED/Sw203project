@@ -1,2 +1,3 @@
 userId,name,email,passwordHash,birthDate,sex,heightCm,weightKg,activityLevel,calorieTarget,units
 1,Demo User,demo@example.com,scrypt:32768:8:1$QPuWITdDszdbakus$bf4a381490c91ad2d7e571a62c51925353da4fd94b9674ec26c6fa4bcec530a5dd438dd0aae409875446119efd851f3cc327d76e6d22dd779fcd3459c839c401,2002-05-14,male,178,72,moderate,2200,metric
+2,Sara Demo,sara@example.com,scrypt:32768:8:1$TzPiZEv7u2w5zqPW$8a8b2ef280d72b65250b9e4a54bf14d473d41bd2f4caf75c63cd61e129f5abb004870a03e38ddd91fbd18651fdccd7a271a9134782ab127c4c235d70367a989d,2001-09-02,female,165,58,active,2000,metric

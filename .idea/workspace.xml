@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="d8cdd1e2-bdfb-4045-9eec-c2c43bef531e" name="Changes" comment="Add the workload notes for the my branch">
+      <change beforePath="$PROJECT_DIR$/.idea/Sw203project.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/Sw203project.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/WORKLOAD.md" beforeDir="false" afterPath="$PROJECT_DIR$/WORKLOAD.md" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="main" />
+      </map>
+    </option>
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
+  "lastFilter": {
+    "state": "OPEN",
+    "assignee": "TR4INED"
+  }
+}]]></component>
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/TR4INED/Sw203project",
+    "accountId": "5089b0ef-fc3a-40e3-a0cb-2996c7df0084"
+  }
+}]]></component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0" />
+      <entry key="S5" value="1.0000000056794565" />
+      <entry key="S10" value="1.0000753621683047" />
+      <entry key="S30" value="1.042288080912272" />
+      <entry key="S60" value="1.225254603741066" />
+      <entry key="M2" value="1.8506548344080125" />
+      <entry key="M5" value="4.135893870966921" />
+      <entry key="M10" value="6.241967068793633" />
+      <entry key="M15" value="7.2606704906537995" />
+      <entry key="M30" value="8.4973837076163" />
+      <entry key="H1" value="9.212072137342231" />
+      <entry key="H2" value="9.59642054542751" />
+      <entry key="H4" value="9.79574626982981" />
+      <entry key="D1" value="9.965610262944946" />
+      <entry key="W1" value="9.995078602480833" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="0.0" />
+      <entry key="M15" value="0.0" />
+      <entry key="M30" value="0.0" />
+      <entry key="H1" value="0.0" />
+      <entry key="H2" value="0.0" />
+      <entry key="H4" value="0.0" />
+      <entry key="D1" value="0.0" />
+      <entry key="W1" value="0.0" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.9659363289248456" />
+      <entry key="MS500" value="0.9930924954370359" />
+      <entry key="S2" value="0.9982686325973925" />
+      <entry key="S5" value="0.9993070986644002" />
+      <entry key="S10" value="0.9997288120706314" />
+      <entry key="S30" value="1.042165718277255" />
+      <entry key="S60" value="1.2251774181033657" />
+      <entry key="M2" value="1.8505793006685767" />
+      <entry key="M5" value="4.13580178103239" />
+      <entry key="M10" value="6.24189168744267" />
+      <entry key="M15" value="7.260610714543433" />
+      <entry key="M30" value="8.49734802341074" />
+      <entry key="H1" value="9.212052617323726" />
+      <entry key="H2" value="9.596410333844453" />
+      <entry key="H4" value="9.795741046894042" />
+      <entry key="D1" value="9.965609375813168" />
+      <entry key="W1" value="9.995078475335216" />
+    </decayedShown>
+  </component>
+  <component name="ProjectColorInfo"><![CDATA[{
+  "associatedIndex": 8,
+  "fromUser": false
+}]]></component>
+  <component name="ProjectId" id="3NSuRZViyyBqDrFlIcuTSEXrPPh" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ASKED_MARK_IGNORED_FILES_AS_EXCLUDED": "true",
+    "ASKED_SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "Python.python -m pytest        # 78 tests: the 48 from Phase 4 plus your 30.executor": "Run",
+    "Python.python -m pytest.executor": "Run",
+    "Python.python -m venv venv && source venv/bin/activate.executor": "Run",
+    "Python.python src/app.py.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "git-widget-placeholder": "youssef-abdelaal__P2",
+    "git.auto.fetch.suggestion.counter": "1",
+    "junie.onboarding.icon.badge.shown": "true",
+    "last_opened_file_path": "D:/files/Sw203project",
+    "node.js.detected.package.eslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable",
+    "to.speed.mode.migration.done": "true"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="D:\files\Sw203project" />
+      <recent name="D:\files\Sw203project\tests" />
+      <recent name="D:\files\Sw203project\src\views\templates" />
+      <recent name="D:\files\Sw203project\src\views" />
+      <recent name="D:\files\Sw203project\src\controllers" />
+    </key>
+  </component>
+  <component name="RunAnythingCache">
+    <option name="myCommands">
+      <command value="pip install -r deployment/requirements.txt" />
+    </option>
+  </component>
+  <component name="RunManager" selected="Python.python -m pytest">
+    <configuration name="python -m pytest        # 78 tests: the 48 from Phase 4 plus your 30" type="PythonConfigurationType" factoryName="Python" temporary="true">
+      <module name="Sw203project" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="DEBUG_JUST_MY_CODE" value="false" />
+      <option name="RUN_TOOL" value="" />
+      <option name="SCRIPT_NAME" value="pytest" />
+      <option name="PARAMETERS" value="# 78 tests: the 48 from Phase 4 plus your 30" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="true" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="python -m pytest" type="PythonConfigurationType" factoryName="Python" temporary="true">
+      <module name="Sw203project" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="DEBUG_JUST_MY_CODE" value="false" />
+      <option name="RUN_TOOL" value="" />
+      <option name="SCRIPT_NAME" value="pytest" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="true" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="python -m venv venv &amp;&amp; source venv/bin/activate" type="PythonConfigurationType" factoryName="Python" temporary="true">
+      <module name="Sw203project" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="DEBUG_JUST_MY_CODE" value="false" />
+      <option name="RUN_TOOL" value="" />
+      <option name="SCRIPT_NAME" value="venv" />
+      <option name="PARAMETERS" value="venv &amp;&amp; source venv/bin/activate" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="true" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="python src/app.py" type="PythonConfigurationType" factoryName="Python" temporary="true">
+      <module name="Sw203project" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="DEBUG_JUST_MY_CODE" value="false" />
+      <option name="RUN_TOOL" value="" />
+      <option name="SCRIPT_NAME" value="src/app.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Python.python -m pytest" />
+        <item itemvalue="Python.python -m pytest        # 78 tests: the 48 from Phase 4 plus your 30" />
+        <item itemvalue="Python.python src/app.py" />
+        <item itemvalue="Python.python -m venv venv &amp;&amp; source venv/bin/activate" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-python-sdk-6fa658e1df1a-5bd6d13a2a75-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-262.8665.369" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="d8cdd1e2-bdfb-4045-9eec-c2c43bef531e" name="Changes" comment="" />
+      <created>1797252781197</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1797252781197</updated>
+    </task>
+    <task id="LOCAL-00001" summary="Add shared final-phase scaffolding: page head block, seed data and gitignore">
+      <option name="closed" value="true" />
+      <created>1797252930636</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1797252930636</updated>
+    </task>
+    <task id="LOCAL-00002" summary="Add shared goal and routine models for the final phase">
+      <option name="closed" value="true" />
+      <created>1797253015415</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1797253015415</updated>
+    </task>
+    <task id="LOCAL-00003" summary="Document the final-phase traceability">
+      <option name="closed" value="true" />
+      <created>1797253052531</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1797253052531</updated>
+    </task>
+    <task id="LOCAL-00004" summary="Add fitness goals: create, customise and manage goals (FR-12, FR-13)">
+      <option name="closed" value="true" />
+      <created>1797253200428</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1797253200428</updated>
+    </task>
+    <task id="LOCAL-00005" summary="Add the daily health and fitness summary (FR-15)">
+      <option name="closed" value="true" />
+      <created>1797253269638</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1797253269638</updated>
+    </task>
+    <task id="LOCAL-00006" summary="Test goal creation, editing and status changes">
+      <option name="closed" value="true" />
+      <created>1797253307957</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1797253307957</updated>
+    </task>
+    <task id="LOCAL-00007" summary="Test the daily summary">
+      <option name="closed" value="true" />
+      <created>1797253373594</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1797253373594</updated>
+    </task>
+    <task id="LOCAL-00008" summary="Add the workload notes for the my branch">
+      <option name="closed" value="true" />
+      <created>1797253444411</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1797253444411</updated>
+    </task>
+    <option name="localTasksCounter" value="9" />
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State>
+              <option name="FILTERS">
+                <map>
+                  <entry key="branch">
+                    <value>
+                      <list>
+                        <option value="origin/main" />
+                      </list>
+                    </value>
+                  </entry>
+                </map>
+              </option>
+            </State>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="Add shared final-phase scaffolding: page head block, seed data and gitignore" />
+    <MESSAGE value="Add shared goal and routine models for the final phase" />
+    <MESSAGE value="Document the final-phase traceability" />
+    <MESSAGE value="Add fitness goals: create, customise and manage goals (FR-12, FR-13)" />
+    <MESSAGE value="Add the daily health and fitness summary (FR-15)" />
+    <MESSAGE value="Test goal creation, editing and status changes" />
+    <MESSAGE value="Test the daily summary" />
+    <MESSAGE value="Add the workload notes for the my branch" />
+    <option name="LAST_COMMIT_MESSAGE" value="Add the workload notes for the my branch" />
+  </component>
+</project>

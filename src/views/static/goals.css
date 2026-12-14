@@ -1,0 +1,10 @@
+/* Goal pages and the daily summary (FR-12, FR-13, FR-15). */
+.status-tag { display: inline-block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em;
+  padding: 0.15rem 0.5rem; border-radius: 999px; background: #e4e7eb; color: #3e4c59; vertical-align: middle; }
+.status-tag.active { background: #d9f2e6; color: #0b5d3b; }
+.status-tag.completed { background: #e1ecf9; color: #1d4a80; }
+.status-tag.discontinued { background: #f2e3e1; color: #8a1c12; }
+.bar { background: #e4e7eb; border-radius: 999px; height: 12px; overflow: hidden; margin: 0.4rem 0; }
+.bar .fill { display: block; height: 100%; background: #1f6f5c; border-radius: 999px; }
+.bar .fill.met { background: #2f855a; }
+button.secondary { background: #52606d; }

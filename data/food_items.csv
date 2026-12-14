@@ -4,3 +4,12 @@ itemId,mealId,name,quantity,serving,calories
 3,2,Grilled chicken,1,1 plate,520
 4,2,Rice,1,1 cup,200
 5,3,Pasta,1,1 plate,650
+6,4,Oats,1,1 bowl,320
+7,4,Eggs,2,2 boiled,140
+8,5,Grilled chicken,1,1 plate,520
+9,5,Rice,1,1 cup,200
+10,6,Tuna sandwich,1,1 sandwich,410
+11,7,Greek yoghurt,1,200 g,180
+12,7,Banana,1,1 medium,90
+13,8,Beef and rice,1,1 plate,680
+14,9,Protein shake,1,1 scoop,120

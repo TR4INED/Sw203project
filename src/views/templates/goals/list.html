@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Goals - Health Tracker{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='goals.css') }}">{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Fitness goals</h1>
+  <p class="muted">Progress is measured from the workouts and meals you have recorded.</p>
+  <div class="actions"><a class="btn" href="{{ url_for('goal.create') }}">Create a goal</a></div>
+</div>
+{% for item in items %}
+  {% set goal = item.goal %}
+  <div class="card">
+    <h2>{{ goal.type_label }} <span class="status-tag {{ goal.status }}">{{ goal.status|capitalize }}</span></h2>
+    <p class="muted">Target {{ goal.target_text() }} &middot; {{ goal.start_date }} to {{ goal.target_date }}</p>
+    {% if item.progress %}
+      {% set p = item.progress %}
+      <p class="total">{{ p.current }} <span class="muted">of {{ goal.target_text() }}</span>
+        <span class="muted">({{ p.percent }}%)</span></p>
+      <div class="bar"><span class="fill {% if p.met %}met{% endif %}" style="width: {{ p.percent }}%"></span></div>
+      <p class="hint">{{ p.records }} record(s) between {{ p.start }} and {{ p.end }}.
+        {% if p.met %}Target met so far.{% else %}Not met yet.{% endif %}</p>
+      {% if p.records == 0 %}<p class="hint">No records in this period yet, so there is nothing to measure.</p>{% endif %}
+    {% else %}
+      <p class="hint">Progress cannot be calculated for this goal. Check its dates.</p>
+    {% endif %}
+    <div class="actions">
+      {% if goal.is_active %}
+        <a class="btn secondary" href="{{ url_for('goal.edit', goal_id=goal.goal_id) }}">Edit</a>
+        <form method="post" class="inline" action="{{ url_for('goal.change_status', goal_id=goal.goal_id) }}">
+          <input type="hidden" name="status" value="completed">
+          <button type="submit">Mark completed</button>
+        </form>
+        <form method="post" class="inline" action="{{ url_for('goal.change_status', goal_id=goal.goal_id) }}">
+          <input type="hidden" name="status" value="discontinued">
+          <button type="submit" class="secondary">Discontinue</button>
+        </form>
+      {% else %}
+        <form method="post" class="inline" action="{{ url_for('goal.change_status', goal_id=goal.goal_id) }}">
+          <input type="hidden" name="status" value="active">
+          <button type="submit" class="secondary">Reactivate</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+{% else %}
+  <div class="card"><p>You have not created any goals yet.</p></div>
+{% endfor %}
+{% endblock %}
