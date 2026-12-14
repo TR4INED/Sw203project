@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - Health Tracker{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='goals.css') }}">{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ title }}</h1>
+  {% if errors %}<ul class="errors">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  <form method="post" class="form" novalidate>
+    <label for="goal_type">Goal type</label>
+    <select id="goal_type" name="goal_type">
+      {% for key, meta in goal_types.items() %}
+        <option value="{{ key }}" {% if form.get('goal_type') == key %}selected{% endif %}>{{ meta.label }}</option>
+      {% endfor %}
+    </select>
+    <p class="hint">
+      {% for key, meta in goal_types.items() %}{{ meta.label }}: {{ meta.hint }} ({{ meta.minimum }} to {{ meta.maximum }}){% if not loop.last %}<br>{% endif %}{% endfor %}
+    </p>
+    <label for="target_value">Target value</label>
+    <input id="target_value" name="target_value" inputmode="decimal" value="{{ form.get('target_value', '') }}" required>
+    <label for="start_date">Start date</label>
+    <input id="start_date" name="start_date" type="date" value="{{ form.get('start_date', '') }}">
+    <label for="target_date">Target date</label>
+    <input id="target_date" name="target_date" type="date" value="{{ form.get('target_date', '') }}">
+    <p class="hint">Leave the dates empty to start today and run for four weeks.</p>
+    <div class="actions">
+      <button type="submit">Save goal</button>
+      <a href="{{ url_for('goal.index') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -75,7 +75,7 @@ Try: Goals (three active goals with progress), create a goal, mark one completed
 ## How to test
 
 ```bash
-python -m pytest        # 78 tests: the 48 from Phase 4 plus your 30
+python -m pytest
 ```
 
 ## To merge
