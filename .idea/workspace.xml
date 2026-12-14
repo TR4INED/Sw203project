@@ -4,7 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="d8cdd1e2-bdfb-4045-9eec-c2c43bef531e" name="Changes" comment="Document the final-phase traceability" />
+    <list default="true" id="d8cdd1e2-bdfb-4045-9eec-c2c43bef531e" name="Changes" comment="Test the daily summary">
+      <change afterPath="$PROJECT_DIR$/WORKLOAD.md" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -113,7 +115,7 @@
     "git-widget-placeholder": "youssef-abdelaal__P2",
     "git.auto.fetch.suggestion.counter": "1",
     "junie.onboarding.icon.badge.shown": "true",
-    "last_opened_file_path": "D:/files/Sw203project/docs",
+    "last_opened_file_path": "D:/files/Sw203project",
     "node.js.detected.package.eslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
@@ -169,7 +171,39 @@
       <option name="project" value="LOCAL" />
       <updated>1797253052531</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="Add fitness goals: create, customise and manage goals (FR-12, FR-13)">
+      <option name="closed" value="true" />
+      <created>1797253200428</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1797253200428</updated>
+    </task>
+    <task id="LOCAL-00005" summary="Add the daily health and fitness summary (FR-15)">
+      <option name="closed" value="true" />
+      <created>1797253269638</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1797253269638</updated>
+    </task>
+    <task id="LOCAL-00006" summary="Test goal creation, editing and status changes">
+      <option name="closed" value="true" />
+      <created>1797253307957</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1797253307957</updated>
+    </task>
+    <task id="LOCAL-00007" summary="Test the daily summary">
+      <option name="closed" value="true" />
+      <created>1797253373594</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1797253373594</updated>
+    </task>
+    <option name="localTasksCounter" value="8" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -202,6 +236,10 @@
     <MESSAGE value="Add shared final-phase scaffolding: page head block, seed data and gitignore" />
     <MESSAGE value="Add shared goal and routine models for the final phase" />
     <MESSAGE value="Document the final-phase traceability" />
-    <option name="LAST_COMMIT_MESSAGE" value="Document the final-phase traceability" />
+    <MESSAGE value="Add fitness goals: create, customise and manage goals (FR-12, FR-13)" />
+    <MESSAGE value="Add the daily health and fitness summary (FR-15)" />
+    <MESSAGE value="Test goal creation, editing and status changes" />
+    <MESSAGE value="Test the daily summary" />
+    <option name="LAST_COMMIT_MESSAGE" value="Test the daily summary" />
   </component>
 </project>
