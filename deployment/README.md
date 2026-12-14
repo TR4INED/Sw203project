@@ -19,13 +19,16 @@ python src/app.py
 
 Open http://127.0.0.1:5000 in a browser.
 
+The pages are: Dashboard, Daily summary, Workouts, Routines, Meals, Progress, Goals, Shared routines and Profile.
+
 ## Demo account (seed data)
 
 The `data/` folder contains sample data so the application can be tried straight away.
 
-| Email | Password |
-|---|---|
-| demo@example.com | Demo1234 |
+| Email | Password | Notes |
+|---|---|---|
+| demo@example.com | Demo1234 | Goals, routines, recent workouts and meals, a daily calorie target |
+| sara@example.com | Demo1234 | A second user, so the shared routine collection has something in it |
 
 You can also create your own account on the Register page.
 
@@ -52,5 +55,8 @@ The tests use a temporary data folder, so they never change the files in `data/`
 | `data/workouts.csv` | Logged workouts with the estimated calories |
 | `data/meals.csv` | Logged meals |
 | `data/food_items.csv` | Food items of each meal |
+| `data/goals.csv` | Fitness goals and their status |
+| `data/routines.csv` | Workout routines and their publication state |
+| `data/routine_exercises.csv` | The exercises of each routine, in order |
 
 Each file starts with a header row. If a file is missing, the application creates it with its header row. To start from a clean state, delete the CSV files you want to reset.

@@ -1,0 +1,14 @@
+exerciseId,routineId,name,sets,reps,minutes,position
+1,1,Bench press,4,8,,1
+2,1,Overhead press,3,10,,2
+3,1,Incline dumbbell press,3,12,,3
+4,1,Triceps pushdown,3,15,,4
+5,2,Back squat,5,5,,1
+6,2,Romanian deadlift,3,10,,2
+7,2,Leg press,3,12,,3
+8,2,Calf raise,4,15,,4
+9,3,Bodyweight squat,3,12,,1
+10,3,Push-up,3,10,,2
+11,3,Brisk walk,,,20,3
+12,4,Hip opener stretch,2,,5,1
+13,4,Shoulder roll,2,,3,2

@@ -2,3 +2,9 @@ mealId,userId,date,mealType
 1,1,2026-11-25,breakfast
 2,1,2026-11-25,lunch
 3,1,2026-11-26,dinner
+4,1,2026-12-12,breakfast
+5,1,2026-12-12,lunch
+6,1,2026-12-12,dinner
+7,1,2026-12-13,breakfast
+8,1,2026-12-13,lunch
+9,1,2026-12-13,snack

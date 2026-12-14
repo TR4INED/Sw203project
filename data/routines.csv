@@ -1,0 +1,5 @@
+routineId,userId,title,description,isPublished,publishedOn,copiedFromRoutineId,createdDate
+1,1,Push day,"Chest, shoulders and triceps. Warm up with five minutes of rowing.",yes,2026-12-05,,2026-12-01
+2,1,Leg day,Squat-focused session for the start of the week.,no,,,2026-12-03
+3,2,Beginner full body,"Three short sessions a week, good for getting started.",yes,2026-12-06,,2026-12-02
+4,2,Mobility flow,Ten minutes of movement before a workout.,no,,,2026-12-07
