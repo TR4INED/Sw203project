@@ -1,0 +1,15 @@
+/* Progress charts (FR-14). */
+.range-switch { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+.range-switch a { padding: 0.35rem 0.75rem; border-radius: 4px; background: #eef2f6; color: #1f2933;
+  text-decoration: none; font-size: 0.9rem; }
+.range-switch a.current { background: #1f6f5c; color: #fff; }
+.chart { display: flex; align-items: flex-end; gap: 0.4rem; overflow-x: auto; padding: 0.5rem 0 0; }
+.chart-col { flex: 1 0 44px; display: flex; flex-direction: column; align-items: center; }
+.chart-bar { height: 140px; width: 100%; display: flex; align-items: flex-end; background: #eef2f6;
+  border-radius: 4px 4px 0 0; }
+.chart-bar span { display: block; width: 100%; background: #1f6f5c; border-radius: 4px 4px 0 0; }
+.chart-value { font-size: 0.8rem; color: #3e4c59; margin-top: 0.25rem; }
+.chart-label { font-size: 0.7rem; color: #667; text-align: center; line-height: 1.2; }
+.bar { background: #e4e7eb; border-radius: 999px; height: 12px; overflow: hidden; margin: 0.4rem 0; }
+.bar .fill { display: block; height: 100%; background: #1f6f5c; border-radius: 999px; }
+.bar .fill.met { background: #2f855a; }
