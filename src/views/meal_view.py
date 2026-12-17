@@ -18,10 +18,13 @@ class MealView:
         )
 
     @staticmethod
-    def meal_list_page(day, meals, total, skipped):
-        """meals is a list of (meal, items, meal_total). total is None if it is unavailable."""
+    def meal_list_page(day, meals, total, skipped, target=None):
+        """meals is a list of (meal, items, meal_total). total is None if it is unavailable.
+
+        target is the daily calorie target status (FR-11), or None when no target is set.
+        """
         return render_template("meals/list.html", day=day, meals=meals, total=total, skipped=skipped,
-                                today=date.today().isoformat())
+                                target=target, today=date.today().isoformat())
 
     @staticmethod
     def confirm_delete_page(meal, items):

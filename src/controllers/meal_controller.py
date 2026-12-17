@@ -28,15 +28,43 @@ class MealController:
             total, skipped = self.daily_intake(user.user_id, day)
         except OSError:
             flash("Your meal records are temporarily unavailable. The total cannot be shown right now.", "error")
-            return MealView.meal_list_page(day, [], None, 0)
+            return MealView.meal_list_page(day, [], None, 0, self._target_status(user, None))
         if skipped:
             flash(f"{skipped} food item(s) were left out of the total because their calories are missing or invalid.",
                     "info")
-        return MealView.meal_list_page(day, meals, total, skipped)
+        return MealView.meal_list_page(day, meals, total, skipped, self._target_status(user, total))
 
     def daily_intake(self, user_id, day):
         """FR-10: the total calories of all valid food items on a date."""
         return Meal.daily_total(user_id, day)
+
+    # ---------------------------------------------------------------- FR-11
+    def set_target(self):
+        """Save the daily calorie target that intake is compared with (FR-11)."""
+        user = current_user()
+        day = (request.form.get("date") or "").strip()
+        target, error = parse_number(request.form.get("calorie_target"), 500, 10000,
+                                     integer=True, label="Daily calorie target")
+        if error:
+            flash(error, "error")
+            return redirect(url_for("meal.view_meals", date=day or None))
+        try:
+            user.update_profile(calorie_target=target)
+        except OSError:
+            flash("The calorie target could not be saved. Your previous target was kept.", "error")
+            return redirect(url_for("meal.view_meals", date=day or None))
+        flash(f"Daily calorie target set to {target} kcal.", "success")
+        return redirect(url_for("meal.view_meals", date=day or None))
+
+    def _target_status(self, user, total):
+        """The target and how the day compares with it, or None when no target is set (FR-11)."""
+        if user.calorie_target is None:
+            return None
+        status = {"target": user.calorie_target, "intake": total, "remaining": None, "exceeded": None}
+        if total is not None:
+            status["remaining"] = max(user.calorie_target - total, 0)
+            status["exceeded"] = max(total - user.calorie_target, 0)
+        return status
 
     # ---------------------------------------------------------------- FR-08
     def add_meal(self):
@@ -173,6 +201,7 @@ def register(app):
     blueprint = Blueprint("meal", __name__)
     blueprint.add_url_rule("/meals", "view_meals", login_required(controller.view_meals))
     blueprint.add_url_rule("/meals/new", "add_meal", login_required(controller.add_meal), methods=["GET", "POST"])
+    blueprint.add_url_rule("/meals/target", "set_target", login_required(controller.set_target), methods=["POST"])
     blueprint.add_url_rule("/meals/<int:meal_id>/edit", "edit_meal", login_required(controller.edit_meal),
                             methods=["GET", "POST"])
     blueprint.add_url_rule("/meals/<int:meal_id>/delete", "delete_meal", login_required(controller.delete_meal),

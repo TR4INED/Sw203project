@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Meals - Health Tracker{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='meals.css') }}">{% endblock %}
 {% block content %}
 <div class="card">
   <h1>Meals</h1>
@@ -10,6 +11,45 @@
     <a class="btn" href="{{ url_for('meal.add_meal') }}">Record a meal</a>
   </form>
   <p class="total">Total for {{ day }}: {% if total is none %}<span class="muted">temporarily unavailable</span>{% else %}{{ total }} kcal{% endif %}</p>
+</div>
+
+<div class="card">
+  <h2>Daily calorie target</h2>
+  {% if target %}
+    <div class="target-strip">
+      <div><span class="label">Intake</span><span class="value">{{ target.intake if target.intake is not none else '-' }}</span></div>
+      <div><span class="label">Target</span><span class="value">{{ target.target }}</span></div>
+      {% if target.exceeded %}
+        <div><span class="label">Over target</span><span class="value over">{{ target.exceeded }}</span></div>
+      {% elif target.remaining is not none %}
+        <div><span class="label">Remaining</span><span class="value">{{ target.remaining }}</span></div>
+      {% else %}
+        <div><span class="label">Remaining</span><span class="value">-</span></div>
+      {% endif %}
+    </div>
+    {% if target.intake is not none %}
+      <div class="bar">
+        <span class="fill {% if target.exceeded %}over{% endif %}"
+              style="width: {{ [100, (100 * target.intake / target.target)]|min|round(1) }}%"></span>
+      </div>
+      <p class="hint">
+        {% if target.exceeded %}You are {{ target.exceeded }} kcal over your {{ target.target }} kcal target.
+          You can keep recording meals; the total will update.{% else %}
+          {{ target.remaining }} kcal left of your {{ target.target }} kcal target.{% endif %}
+      </p>
+    {% else %}
+      <p class="hint">Your intake for this date cannot be shown right now, so it cannot be compared with the target.</p>
+    {% endif %}
+  {% else %}
+    <p>You have not set a daily calorie target yet. Set one to see how much you have left each day.</p>
+  {% endif %}
+  <form method="post" class="form" action="{{ url_for('meal.set_target') }}">
+    <input type="hidden" name="date" value="{{ day }}">
+    <label for="calorie_target">{% if target %}Change your target (kcal per day){% else %}Set your target (kcal per day){% endif %}</label>
+    <input id="calorie_target" name="calorie_target" inputmode="numeric"
+           value="{{ target.target if target else '' }}" style="max-width:200px">
+    <div class="actions"><button type="submit">Save target</button></div>
+  </form>
 </div>
 
 {% for meal, items, meal_total in meals %}
