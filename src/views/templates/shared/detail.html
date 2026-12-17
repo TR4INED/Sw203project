@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ routine.title }} - Shared routines{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ routine.title }}</h1>
+  {% if routine.description %}<p>{{ routine.description }}</p>{% endif %}
+  <p class="muted">Created by {{ creator }} &middot; published {{ routine.published_on }} &middot;
+    {{ exercises|length }} exercise(s)</p>
+  <div class="actions">
+    {% if is_owner %}
+      <form method="post" class="inline" action="{{ url_for('sharing.unpublish', routine_id=routine.routine_id) }}">
+        <button type="submit" class="secondary">Unpublish this routine</button>
+      </form>
+    {% elif already_copied %}
+      <span class="muted">You already saved a copy of this routine.</span>
+    {% else %}
+      <form method="post" class="inline" action="{{ url_for('sharing.copy', routine_id=routine.routine_id) }}">
+        <button type="submit">Save a copy to my routines</button>
+      </form>
+    {% endif %}
+    <a href="{{ url_for('sharing.index') }}">Back to shared routines</a>
+  </div>
+</div>
+
+{% if exercises %}
+<table>
+  <thead><tr><th>#</th><th>Exercise</th><th>Details</th></tr></thead>
+  <tbody>
+  {% for exercise in exercises %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td>{{ exercise.name }}</td>
+      <td>{{ exercise.details_text() }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="card"><p>This routine has no exercises.</p></div>
+{% endif %}
+{% endblock %}
