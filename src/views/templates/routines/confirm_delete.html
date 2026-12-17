@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Delete routine - Health Tracker{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Delete this routine?</h1>
+  <p>"{{ routine.title }}" has {{ exercises|length }} exercise(s). This cannot be undone.
+    Copies that other users saved from it are not affected.</p>
+  <form method="post" class="actions">
+    <button type="submit" class="danger">Yes, delete</button>
+    <a class="btn secondary" href="{{ url_for('routine.detail', routine_id=routine.routine_id) }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

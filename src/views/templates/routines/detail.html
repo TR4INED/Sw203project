@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ routine.title }} - Health Tracker{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ routine.title }}</h1>
+  {% if routine.description %}<p>{{ routine.description }}</p>{% endif %}
+  <p class="muted">Created {{ routine.created_date }}.
+    {% if routine.is_published %}Published on {{ routine.published_on }}.{% else %}Not published.{% endif %}
+    {% if routine.copied_from_routine_id %}This is a copy you saved from a shared routine.{% endif %}
+  </p>
+  <div class="actions">
+    <a class="btn secondary" href="{{ url_for('routine.edit', routine_id=routine.routine_id) }}">Edit routine</a>
+    <a class="btn danger" href="{{ url_for('routine.delete', routine_id=routine.routine_id) }}">Delete routine</a>
+    <a href="{{ url_for('routine.index') }}">Back to routines</a>
+  </div>
+</div>
+
+{% if exercises %}
+<table>
+  <thead><tr><th>#</th><th>Exercise</th><th>Details</th></tr></thead>
+  <tbody>
+  {% for exercise in exercises %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td>{{ exercise.name }}</td>
+      <td>{{ exercise.details_text() }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="card"><p>This routine has no exercises yet.</p></div>
+{% endif %}
+{% endblock %}
