@@ -1,0 +1,9 @@
+/* Daily calorie target strip on the meals page (FR-11). */
+.target-strip { display: flex; gap: 1.25rem; flex-wrap: wrap; margin: 0.75rem 0 0.25rem; }
+.target-strip div { min-width: 110px; }
+.target-strip .label { display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; color: #667; }
+.target-strip .value { font-size: 1.35rem; font-weight: bold; }
+.target-strip .value.over { color: #b42318; }
+.bar { background: #e4e7eb; border-radius: 999px; height: 12px; overflow: hidden; margin: 0.4rem 0; }
+.bar .fill { display: block; height: 100%; background: #1f6f5c; border-radius: 999px; }
+.bar .fill.over { background: #b42318; }

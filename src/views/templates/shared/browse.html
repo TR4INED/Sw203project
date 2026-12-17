@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Shared routines - Health Tracker{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Shared routines</h1>
+  <p class="muted">Publish your own routines so other users can find them, and save a copy of any routine
+    another user has published. A copy is yours to change; the original stays untouched.</p>
+</div>
+
+<div class="card">
+  <h2>Your routines</h2>
+  {% if own_routines %}
+  <table>
+    <thead><tr><th>Routine</th><th>Exercises</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for routine in own_routines %}
+      <tr>
+        <td><a href="{{ url_for('sharing.detail', routine_id=routine.routine_id) }}">{{ routine.title }}</a>
+          {% if routine.copied_from_routine_id %}<br><span class="muted">Copy of a shared routine</span>{% endif %}
+        </td>
+        <td>{{ routine.exercise_count() }}</td>
+        <td>{% if routine.is_published %}Published{% else %}<span class="muted">Not published</span>{% endif %}</td>
+        <td>
+          {% if routine.is_published %}
+            <form method="post" class="inline" action="{{ url_for('sharing.unpublish', routine_id=routine.routine_id) }}">
+              <button type="submit" class="secondary">Unpublish</button>
+            </form>
+          {% else %}
+            <form method="post" class="inline" action="{{ url_for('sharing.publish', routine_id=routine.routine_id) }}">
+              <button type="submit">Publish</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p>You have no routines yet. Create one and it will appear here, ready to publish.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Published by other users</h2>
+  {% if shared_items %}
+  <table>
+    <thead><tr><th>Routine</th><th>Created by</th><th>Exercises</th><th></th></tr></thead>
+    <tbody>
+    {% for item in shared_items %}
+      <tr>
+        <td><a href="{{ url_for('sharing.detail', routine_id=item.routine.routine_id) }}">{{ item.routine.title }}</a>
+          {% if item.routine.description %}<br><span class="muted">{{ item.routine.description }}</span>{% endif %}
+        </td>
+        <td>{{ item.creator }}</td>
+        <td>{{ item.exercises|length }}</td>
+        <td>
+          {% if item.copied %}
+            <span class="muted">Copy saved</span>
+          {% else %}
+            <form method="post" class="inline" action="{{ url_for('sharing.copy', routine_id=item.routine.routine_id) }}">
+              <button type="submit" class="secondary">Save a copy</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p>No published routines are available yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
