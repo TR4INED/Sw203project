@@ -6,3 +6,6 @@ venv/
 
 # Local instructions, never part of the repository
 COMMITS.md
+
+# Generated coverage report, rebuilt by CI
+evidence/htmlcov/

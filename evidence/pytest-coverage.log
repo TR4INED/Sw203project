@@ -1,0 +1,121 @@
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-9.2.0, pluggy-1.7.0
+rootdir: /downloads/work/Sw203project-bonus1-on-main
+plugins: cov-7.1.0, anyio-4.16.0, platformdirs-4.12.4
+collected 416 items
+
+tests/integration/test_auth_routes.py .................                  [  4%]
+tests/integration/test_calculator_routes.py .....                        [  5%]
+tests/integration/test_export_routes.py ......                           [  6%]
+tests/integration/test_factory.py .............                          [  9%]
+tests/integration/test_goal_routes.py ................                   [ 13%]
+tests/integration/test_meal_routes.py .....................              [ 18%]
+tests/integration/test_measurement_routes.py ..........                  [ 21%]
+tests/integration/test_progress_routes.py .......                        [ 22%]
+tests/integration/test_repositories.py ..................                [ 27%]
+tests/integration/test_route_inventory.py .............................. [ 34%]
+...............                                                          [ 37%]
+tests/integration/test_routine_routes.py ...............                 [ 41%]
+tests/integration/test_sharing_routes.py ................                [ 45%]
+tests/integration/test_summary_routes.py ......                          [ 46%]
+tests/integration/test_workout_routes.py ..............                  [ 50%]
+tests/test_auth.py ............                                          [ 53%]
+tests/test_calculators.py ...............                                [ 56%]
+tests/test_calorie_target.py ........                                    [ 58%]
+tests/test_csv_store.py .....                                            [ 59%]
+tests/test_export.py ...........                                         [ 62%]
+tests/test_goals.py .....................                                [ 67%]
+tests/test_health_calculator.py ....                                     [ 68%]
+tests/test_meals.py ...............                                      [ 72%]
+tests/test_measurements.py .........................                     [ 78%]
+tests/test_passwords.py ....                                             [ 79%]
+tests/test_progress.py ..........                                        [ 81%]
+tests/test_routines.py .................                                 [ 85%]
+tests/test_sharing.py ................                                   [ 89%]
+tests/test_sharing_search.py ...........                                 [ 92%]
+tests/test_summary.py .........                                          [ 94%]
+tests/test_units.py ............                                         [ 97%]
+tests/test_workouts.py ............                                      [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.10.12-final-0 _______________
+
+Name                                              Stmts   Miss  Cover   Missing
+-------------------------------------------------------------------------------
+src/app.py                                           30      0   100%
+src/config.py                                        34      0   100%
+src/controllers/__init__.py                           7      0   100%
+src/controllers/auth/__init__.py                     17      0   100%
+src/controllers/auth/controller.py                  149      7    95%   46, 118, 126, 128, 134, 143, 178
+src/controllers/calculators/__init__.py              11      0   100%
+src/controllers/calculators/controller.py            66      3    95%   97, 100, 102
+src/controllers/common/__init__.py                    0      0   100%
+src/controllers/common/auth_utils.py                 16      0   100%
+src/controllers/common/form_utils.py                 32      1    97%   30
+src/controllers/export/__init__.py                   12      0   100%
+src/controllers/export/controller.py                 23      0   100%
+src/controllers/goals/__init__.py                    14      0   100%
+src/controllers/goals/controller.py                 126      8    94%   87-89, 113, 122, 145-146, 155
+src/controllers/meals/__init__.py                    16      0   100%
+src/controllers/meals/controller.py                 164      3    98%   23, 157-158
+src/controllers/measurements/__init__.py             14      0   100%
+src/controllers/measurements/controller.py          136      4    97%   69, 112-114
+src/controllers/progress/__init__.py                 11      0   100%
+src/controllers/progress/controller.py               46      1    98%   64
+src/controllers/routines/__init__.py                 15      0   100%
+src/controllers/routines/controller.py              128     12    91%   46, 76-82, 120, 123, 135, 148
+src/controllers/sharing/__init__.py                  15      0   100%
+src/controllers/sharing/controller.py               103      8    92%   35-37, 57-59, 109-110
+src/controllers/summary/__init__.py                  11      0   100%
+src/controllers/summary/controller.py                44      5    89%   49-50, 55, 66-67
+src/controllers/workouts/__init__.py                 14      0   100%
+src/controllers/workouts/controller.py              115      8    93%   70, 97, 118-122, 126, 139
+src/models/__init__.py                                0      0   100%
+src/models/food_item.py                              32      0   100%
+src/models/goal.py                                   63      3    95%   71, 75, 80
+src/models/meal.py                                   44      1    98%   67
+src/models/measurement.py                            42      3    93%   65, 70, 78
+src/models/routine.py                                69      2    97%   88, 97
+src/models/routine_exercise.py                       35      3    91%   26, 35, 44
+src/models/user.py                                   48      1    98%   65
+src/models/workout.py                                29      1    97%   47
+src/repositories/__init__.py                          3      0   100%
+src/repositories/base.py                             27      0   100%
+src/repositories/csv_store.py                        69      0   100%
+src/repositories/food_item_repository.py             20      0   100%
+src/repositories/goal_repository.py                  29      1    97%   43
+src/repositories/meal_repository.py                  25      0   100%
+src/repositories/measurement_repository.py           35      0   100%
+src/repositories/registry.py                         36      1    97%   62
+src/repositories/routine_exercise_repository.py      24      1    96%   33
+src/repositories/routine_repository.py               40      0   100%
+src/repositories/user_repository.py                  27      0   100%
+src/repositories/workout_repository.py               27      0   100%
+src/services/__init__.py                              0      0   100%
+src/services/calculators.py                          75      1    99%   57
+src/services/export.py                               78      0   100%
+src/services/goal_progress.py                        80      4    95%   83-84, 128, 132
+src/services/health_calculator.py                    16      0   100%
+src/services/measurement_trend.py                    61      5    92%   33, 81, 85, 109-110
+src/services/nutrition.py                            13      0   100%
+src/services/passwords.py                            51      1    98%   96
+src/services/progress_data.py                        58      1    98%   77
+src/services/units.py                                61      3    95%   103, 110, 124
+src/views/__init__.py                                 9      0   100%
+src/views/auth_view.py                               16      0   100%
+src/views/calculator_view.py                          8      0   100%
+src/views/export_view.py                             10      0   100%
+src/views/goal_view.py                                9      0   100%
+src/views/meal_view.py                               16      0   100%
+src/views/measurement_view.py                        13      0   100%
+src/views/progress_view.py                            5      0   100%
+src/views/routine_view.py                            17      0   100%
+src/views/sharing_view.py                             8      0   100%
+src/views/summary_view.py                             5      0   100%
+src/views/tracker_view.py                            13      0   100%
+-------------------------------------------------------------------------------
+TOTAL                                              2715     92    97%
+Coverage HTML written to dir htmlcov
+Coverage XML written to file coverage.xml
+Required test coverage of 80.0% reached. Total coverage: 96.61%
+======================== 416 passed in 82.30s (0:01:22) ========================
