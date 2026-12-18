@@ -1,0 +1,59 @@
+digraph class_data {
+  graph [fontname="DejaVu Sans", rankdir=TB, nodesep=0.28, ranksep=0.50, pad=0.2, bgcolor="white", compound=true];
+  node  [fontname="DejaVu Sans", fontsize=11.5, shape=box, style="rounded,filled", fillcolor="#fdf1e3", color="#c07a2c", penwidth=1.2];
+  edge  [fontname="DejaVu Sans", fontsize=10.5, color="#44546a", arrowsize=0.75];
+
+  models [shape=plaintext, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+      <TR><TD BGCOLOR="#dbe5f1"><B>«package» src/models — entity classes</B></TD></TR>
+      <TR><TD ALIGN="LEFT">User · Workout · Meal · FoodItem · Goal · Routine · RoutineExercise · Measurement</TD></TR>
+      <TR><TD ALIGN="LEFT">class methods only: no open(), no csv import, no column names</TD></TR></TABLE>>];
+
+  subgraph cluster_repos {
+    label=<<B>8 repositories — one per CSV file</B>>; fontname="DejaVu Sans"; fontsize=12.5; color="#c07a2c"; style="rounded,dashed"; margin=12;
+    meas     [fillcolor="#d5f0d5", color="#3f7f3f", label=<<B>MeasurementRepository</B><BR/>for_user (newest first)<BR/>latest_by_date, add, delete>];
+    rex      [label=<<B>RoutineExerciseRepository</B><BR/>for_routine (in order)<BR/>replace_for_routine>];
+    routines [label=<<B>RoutineRepository</B><BR/>for_user, published(exclude,<BR/>search, creator), get_for_user>];
+    goals    [label=<<B>GoalRepository</B><BR/>for_user (active first)<BR/>active_for_user, get_for_user>];
+    food     [label=<<B>FoodItemRepository</B><BR/>for_meal, get, add<BR/>delete_for_meal, delete>];
+    meals    [label=<<B>MealRepository</B><BR/>for_user_on, for_user<BR/>get_for_user, add, save, delete>];
+    workouts [label=<<B>WorkoutRepository</B><BR/>for_user (newest first)<BR/>get_for_user, add, save, delete>];
+    users    [label=<<B>UserRepository</B><BR/>find_by_email, email_exists<BR/>add, update>];
+
+    { rank=same; users; workouts; meals; food; }
+    { rank=same; goals; routines; rex; meas; }
+    users -> goals [style=invis];
+  }
+
+  base [shape=plaintext, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+      <TR><TD BGCOLOR="#fdf1e3"><B>«abstract» CsvRepository</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ table : TableSpec</TD></TR>
+      <TR><TD ALIGN="LEFT"># _rows()   # _find(**criteria)   # _add(row)</TD></TR>
+      <TR><TD ALIGN="LEFT"># _update(id, changes)   # _delete(id)</TD></TR>
+      <TR><TD ALIGN="LEFT"># _delete_where(field, value)</TD></TR>
+      <TR><TD ALIGN="LEFT">«module functions»  to_float(v)   to_int(v)</TD></TR></TABLE>>];
+
+  store [shape=plaintext, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+      <TR><TD BGCOLOR="#fdf1e3"><B>CsvStore</B></TD></TR>
+      <TR><TD ALIGN="LEFT">- data_dir : str      - _lock : RLock</TD></TR>
+      <TR><TD ALIGN="LEFT">+ configure(data_dir)</TD></TR>
+      <TR><TD ALIGN="LEFT">+ read_all(table) · find(table, **criteria)</TD></TR>
+      <TR><TD ALIGN="LEFT">+ next_id(table) · append(table, row)</TD></TR>
+      <TR><TD ALIGN="LEFT">+ update(table, id, changes) · delete(table, id)</TD></TR>
+      <TR><TD ALIGN="LEFT">- _write_all(table, rows)  -&gt;  temp file + os.replace</TD></TR></TABLE>>];
+
+  spec [shape=plaintext, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+      <TR><TD BGCOLOR="#f2f2f2"><B>«namedtuple» TableSpec</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ filename : str</TD></TR>
+      <TR><TD ALIGN="LEFT">+ fields : list[str]</TD></TR>
+      <TR><TD ALIGN="LEFT">+ id_field : str</TD></TR></TABLE>>];
+
+  files [shape=folder, style=filled, fillcolor="#f4f4f4", color="#7f7f7f", label="data/*.csv"];
+
+  models -> users [style=dashed, arrowhead=vee, lhead=cluster_repos, label="queries via current()"];
+  users -> base [arrowhead=onormal, ltail=cluster_repos, label="every repository extends CsvRepository"];
+  base -> store [label="delegates every read and write"];
+  spec -> store [label="describes", style=dashed];
+  store -> files [label="the only class that opens a file", dir=both];
+
+  { rank=same; spec; store; }
+}

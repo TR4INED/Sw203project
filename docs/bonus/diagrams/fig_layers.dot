@@ -1,0 +1,33 @@
+digraph layers {
+  graph [fontname="DejaVu Sans", rankdir=TB, nodesep=0.30, ranksep=0.45, pad=0.25, bgcolor="white", splines=true];
+  node  [fontname="DejaVu Sans", fontsize=13, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#5b7aa6", penwidth=1.3];
+  edge  [fontname="DejaVu Sans", fontsize=11, color="#44546a", arrowsize=0.8];
+
+  browser [label="Browser\nJinja2 templates + static CSS", fillcolor="#f4f4f4", color="#7f7f7f"];
+  views   [label="«layer» View — src/views/*_view.py\nrender templates only, no data access"];
+  ctrl    [label="«layer» Controller — src/controllers/<domain>/\nblueprint + Controller class: HTTP, session, validation, flash"];
+  model   [label="«layer» Model — src/models/\nUser, Workout, Meal, FoodItem, Goal, Routine,\nRoutineExercise, Measurement"];
+  svc     [label="«layer» Service — src/services/\nGoalProgress + Calculator strategies, Nutrition,\nHealthCalculator, Units, ExportService"];
+  repo    [label="«layer» Repository — src/repositories/\n8 repositories; one RepositoryRegistry per app\nbuilt by create_app() and stored on app.extensions"];
+  store   [label="CsvStore\n(the only class that opens a CSV file)", fillcolor="#fdf1e3", color="#c07a2c"];
+  files   [label="data/*.csv   (7 existing files + measurements.csv)", shape=folder, fillcolor="#f4f4f4", color="#7f7f7f"];
+
+  factory [label="create_app(config_name, overrides)\nsrc/app.py", fillcolor="#e6f4e6", color="#3f7f3f"];
+  config  [label="config.py\nDevelopment / Testing / Production", fillcolor="#e6f4e6", color="#3f7f3f"];
+
+  browser -> views  [label="HTTP request", dir=both];
+  views   -> ctrl   [label="form data", dir=both];
+  ctrl    -> model  [label="calls"];
+  ctrl    -> svc    [label="calls"];
+  svc     -> model  [label="reads"];
+  model   -> repo   [label="queries"];
+  repo    -> store  [label="read_all / append /\nupdate / delete"];
+  store   -> files  [label="open, os.replace", dir=both];
+
+  factory -> ctrl   [style=dashed, label="register_blueprints(app)"];
+  config  -> factory [style=dashed, dir=back, label="config class"];
+
+  { rank=same; model; svc; }
+  { rank=same; factory; ctrl; }
+  { rank=same; config; views; }
+}

@@ -1,0 +1,35 @@
+digraph class_new {
+  graph [fontname="DejaVu Sans", rankdir=TB, nodesep=0.45, ranksep=0.42, pad=0.25, bgcolor="white"];
+  node  [fontname="DejaVu Sans", fontsize=12, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#5b7aa6", penwidth=1.2];
+  edge  [fontname="DejaVu Sans", fontsize=10.5, color="#44546a", arrowsize=0.75];
+
+  mview [label=<<B>«view» MeasurementView</B><BR/>index(measurements, trend)<BR/>form_page(errors, form)>];
+  eview [label=<<B>«view» ExportView</B><BR/>page(counts, error)<BR/>download(csv_text, filename)>];
+
+  mctrl [label=<<B>«controller» MeasurementController</B><BR/>GET  /measurements<BR/>GET|POST /measurements/new<BR/>POST /measurements/&lt;id&gt;/delete>];
+  ectrl [label=<<B>«controller» ExportController</B><BR/>GET  /export<BR/>GET  /export/download>];
+
+  model [label=<<B>«model» Measurement</B><BR/>- measurement_id, user_id, date<BR/>- weight_kg, waist_cm, chest_cm, hips_cm<BR/>+ create()  ·  for_user()<BR/>+ latest_by_date()  ·  delete()>];
+  svc   [label=<<B>«service» ExportService</B><BR/>+ rows(user_id) : list[dict]<BR/>+ build_csv(rows) : str<BR/>+ filename(user_id, today) : str>];
+
+  repo [label=<<B>«repository» MeasurementRepository</B><BR/>+ for_user(user_id)  (newest first)<BR/>+ latest_by_date(user_id) : dict<BR/>+ add(row)  ·  delete(id)>];
+  repos [label=<<B>«repository» five repositories read by the export</B><BR/>WorkoutRepository · MealRepository<BR/>FoodItemRepository · GoalRepository<BR/>MeasurementRepository>];
+
+  csvm [shape=note, style=filled, fillcolor="#f4f4f4", color="#7f7f7f", label="data/measurements.csv\nmeasurementId,userId,date,\nweightKg,waistCm,chestCm,hipsCm"];
+  csvd [shape=note, style=filled, fillcolor="#f4f4f4", color="#7f7f7f", label="data/*.csv  (read only)\nno new storage for the export"];
+
+  mctrl -> mview [label="renders"];
+  mctrl -> model [label="create / query"];
+  model -> repo  [label="delegates"];
+  repo  -> csvm  [label="CsvStore"];
+  ectrl -> eview [label="Response"];
+  ectrl -> svc   [label="build_csv(rows)"];
+  svc   -> repos [label="for_user / for_meal"];
+  repos -> csvd  [label="CsvStore"];
+
+  { rank=same; mview; eview; }
+  { rank=same; mctrl; ectrl; }
+  { rank=same; model; svc; }
+  { rank=same; repo; repos; }
+  { rank=same; csvm; csvd; }
+}

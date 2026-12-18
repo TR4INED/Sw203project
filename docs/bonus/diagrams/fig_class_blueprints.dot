@@ -1,0 +1,42 @@
+digraph class_bp {
+  graph [fontname="DejaVu Sans", rankdir=TB, nodesep=0.35, ranksep=0.50, pad=0.25, bgcolor="white", compound=true];
+  node  [fontname="DejaVu Sans", fontsize=12, shape=box, style="rounded,filled", fillcolor="#fff2cc", color="#bf9000", penwidth=1.2];
+  edge  [fontname="DejaVu Sans", fontsize=11, color="#44546a", arrowsize=0.75];
+
+  ctrlmod [shape=plaintext, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+      <TR><TD BGCOLOR="#dbe5f1"><B>«module» controllers/__init__.py</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ DOMAINS : tuple  (auth, workouts, meals, goals, progress,</TD></TR>
+      <TR><TD ALIGN="LEFT">        routines, sharing, summary, measurements, export, calculators)</TD></TR>
+      <TR><TD ALIGN="LEFT">+ register_blueprints(app)</TD></TR></TABLE>>];
+
+  common [shape=plaintext, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+      <TR><TD BGCOLOR="#e2efda"><B>controllers/common/</B></TD></TR>
+      <TR><TD ALIGN="LEFT">auth_utils: current_user(), login_required(view)</TD></TR>
+      <TR><TD ALIGN="LEFT">form_utils: parse_date(), parse_number()</TD></TR></TABLE>>];
+
+  subgraph cluster_dom {
+    label=<<B>11 domain packages — src/controllers/&lt;domain&gt;/</B><BR/>each: __init__.py (Blueprint, add_url_rule, NAV) + controller.py>;
+    fontname="DejaVu Sans"; fontsize=13; color="#bf9000"; style="rounded,dashed"; margin=16;
+
+    auth [label=<<B>«blueprint» auth</B><BR/>6 routes>];
+    tracker [label=<<B>«blueprint» tracker</B><BR/>4 routes>];
+    meal [label=<<B>«blueprint» meal</B><BR/>7 routes>];
+    goal [label=<<B>«blueprint» goal</B><BR/>4 routes>];
+    progress [label=<<B>«blueprint» progress</B><BR/>1 route>];
+    routine [label=<<B>«blueprint» routine</B><BR/>5 routes>];
+    sharing [label=<<B>«blueprint» sharing</B><BR/>5 routes>];
+    summary [label=<<B>«blueprint» summary</B><BR/>1 route>];
+    meas [fillcolor="#d5f0d5", color="#3f7f3f", label=<<B>«blueprint» measurements</B><BR/>3 routes>];
+    exp [fillcolor="#d5f0d5", color="#3f7f3f", label=<<B>«blueprint» export</B><BR/>2 routes>];
+    calc [fillcolor="#d5f0d5", color="#3f7f3f", label=<<B>«blueprint» calculators</B><BR/>2 routes>];
+
+    { rank=same; auth; tracker; meal; goal; }
+    { rank=same; progress; routine; sharing; summary; }
+    { rank=same; meas; exp; calc; }
+    auth -> progress [style=invis];
+    progress -> meas [style=invis];
+  }
+
+  ctrlmod -> auth [label="register(app) for every name in DOMAINS", lhead=cluster_dom];
+  { rank=same; ctrlmod; common; }
+}
