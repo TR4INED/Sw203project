@@ -227,22 +227,15 @@ The course requires updated detailed class diagrams and sequence diagrams showin
 
 # 5. CI/CD coverage evidence (required for bonus part 3)
 
-> ### ⬛ PLACEHOLDER — GitHub Actions coverage screenshot goes here
->
-> *Replace this box with the screenshot, keep the caption below it.*
->
-> *The numbers the screenshot must show, for reference: **416 passed**, **96.61%** total coverage of 2715 statements, 92 missed, gate at 80.*
+![Figure 10 — The completed CI run on main](diagrams/ci-run-summary.png)
 
-**Caption for the screenshot.** The image must show one completed GitHub Actions run of the bonus workflow, taken from the run's own page, and it must be readable without zooming. Specifically it must show, in the same image:
+**Figure 10. The CI run on `main` after the bonus branches were merged.** Run #8 on commit `06f6e57`, status Success in 1m 51s. Both matrix jobs, `Tests and coverage (Python 3.10)` and `Tests and coverage (Python 3.12)`, are completed and green in the job list, and the two coverage artifacts the workflow uploaded are listed on the same summary.
 
-1. **The workflow name and the run** — the workflow file's name and the run number, with the green "Success" check and the branch (the bonus branch, or `main` after the merge) and the commit SHA and message.
-2. **The job list** — the test job (and any separate coverage or lint job) each with a green check, so it is visible that the whole workflow passed and not only one step.
-3. **The test summary** — the pytest line that reports the number of tests, e.g. `==== 416 passed in 77.30s ====`, the same 416 quoted in §1 of this report.
-4. **The coverage table** — the `pytest-cov` `term-missing` output showing the per-file rows for `src/controllers/*` and `src/repositories/*` and the `TOTAL` row, with a total at or above **80%** — the measured total is **96.61%** of 2715 statements, the figure quoted in §1.
-5. **The gate step passing** — the step that runs the suite with `fail_under = 80` shown as a passed step, not skipped.
-6. **The uploaded artifacts** — the `htmlcov` and `coverage.xml` artifacts the workflow uploads, listed on the run summary, which is the evidence that the report was produced by that run. The same reports are committed under `docs/coverage-report.md` and `evidence/`.
+![Figure 11 — The end of the test log](diagrams/ci-run-log.png)
 
-If the screenshot is taken from the step log rather than the run summary, it must include the job's name, the commit it ran on, and the `TOTAL` line of the coverage table in the same frame. A cropped image showing only the percentage is not evidence: it does not say which commit produced it.
+**Figure 11. The end of the test log from the Python 3.12 job of the same run.** The `pytest-cov` table closes with `TOTAL 2715 92 97%`, the gate reports `Required test coverage of 80.0% reached. Total coverage: 96.61%`, and the run ends with `416 passed in 68.54s`. The steps that follow in the same frame, `Check the coverage gate explicitly` and `Upload the coverage report`, are both green.
+
+Together the two figures carry every element the caption below asks for: the workflow and the run with the green Success check and the commit, the job list, the pytest summary line with 416, the coverage `TOTAL` row above 80%, the gate step passing, and the uploaded artifacts. The run is on `main` after the merge rather than on the bonus branch, because the merged commit is the state that was submitted.
 
 ## 5.1 What the workflow does
 
