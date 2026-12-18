@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Measurements - Health Tracker{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='progress.css') }}">{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Body measurements</h1>
+  <p class="muted">Log your weight, waist, chest and hips for a date and watch the trend.
+    Everything is shown in your units ({{ unit_labels.weight }}, {{ unit_labels.length }});
+    change that on your <a href="{{ url_for('auth.profile') }}">profile</a>.</p>
+  <div class="actions"><a class="btn" href="{{ url_for('measurement.create') }}">Log measurements</a></div>
+</div>
+
+<div class="card">
+  <h2>{{ chart.label }} trend</h2>
+  <div class="range-switch">
+    {% for key, label, kind in metrics %}
+      <a class="{% if key == selected %}current{% endif %}"
+         href="{{ url_for('measurement.index', metric=key) }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+  <p class="hint">{{ chart.caption }}</p>
+  {% if chart.has_data %}
+    <div class="chart">
+      {% for point in chart.points %}
+        <div class="chart-col" title="{{ point.label }}: {{ point.display }}">
+          <div class="chart-bar"><span style="height: {{ point.percent }}%"></span></div>
+          <div class="chart-value">{{ point.display }}</div>
+          <div class="chart-label">{{ point.label }}</div>
+        </div>
+      {% endfor %}
+    </div>
+    {% if chart.count > 1 %}
+      <p class="hint">Lowest {{ chart.lowest.display }} on {{ chart.lowest.date }} &middot;
+        highest {{ chart.highest.display }} on {{ chart.highest.date }}.</p>
+    {% endif %}
+  {% else %}
+    <p class="muted">No {{ chart.label|lower }} recorded yet. Log an entry and the chart will start here.</p>
+  {% endif %}
+</div>
+
+{% if measurements %}
+<table>
+  <thead><tr><th>Date</th><th>Weight</th><th>Waist</th><th>Chest</th><th>Hips</th><th>Notes</th><th></th></tr></thead>
+  <tbody>
+  {% for entry in measurements %}
+    <tr>
+      <td>{{ entry.date }}</td>
+      <td>{{ entry.weight_kg|unit_weight(system) }}</td>
+      <td>{% if entry.waist_cm is not none %}{{ entry.waist_cm|unit_length(system) }}{% else %}<span class="muted">-</span>{% endif %}</td>
+      <td>{% if entry.chest_cm is not none %}{{ entry.chest_cm|unit_length(system) }}{% else %}<span class="muted">-</span>{% endif %}</td>
+      <td>{% if entry.hips_cm is not none %}{{ entry.hips_cm|unit_length(system) }}{% else %}<span class="muted">-</span>{% endif %}</td>
+      <td>{% if entry.notes %}{{ entry.notes }}{% else %}<span class="muted">-</span>{% endif %}</td>
+      <td>
+        <a href="{{ url_for('measurement.edit', measurement_id=entry.measurement_id) }}">Edit</a> |
+        <a href="{{ url_for('measurement.delete', measurement_id=entry.measurement_id) }}">Delete</a>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="card"><p>You have not logged any body measurements yet.</p></div>
+{% endif %}
+{% endblock %}

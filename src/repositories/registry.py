@@ -10,6 +10,7 @@ from .csv_store import CsvStore
 from .food_item_repository import FoodItemRepository
 from .goal_repository import GoalRepository
 from .meal_repository import MealRepository
+from .measurement_repository import MeasurementRepository
 from .routine_exercise_repository import RoutineExerciseRepository
 from .routine_repository import RoutineRepository
 from .user_repository import UserRepository
@@ -28,6 +29,7 @@ class RepositoryRegistry:
         self.goals = GoalRepository(store)
         self.routines = RoutineRepository(store)
         self.routine_exercises = RoutineExerciseRepository(store)
+        self.measurements = MeasurementRepository(store)
 
 
 def build_registry(data_dir):

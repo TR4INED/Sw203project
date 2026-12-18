@@ -17,6 +17,7 @@ DOMAINS = (
     "routines",
     "sharing",
     "summary",
+    "measurements",   # FR-22
 )
 
 
