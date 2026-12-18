@@ -9,3 +9,4 @@ COMMITS.md
 
 # Generated coverage report, rebuilt by CI
 evidence/htmlcov/
+.idea
