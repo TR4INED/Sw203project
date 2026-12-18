@@ -1,0 +1,29 @@
+# What the running application never needs, kept out of the image and the build context.
+
+# Version control and local tooling
+.git
+.gitignore
+.idea
+.vscode
+.venv
+venv
+.env
+
+# Python leftovers
+__pycache__
+*.py[cod]
+*.egg-info
+.pytest_cache
+
+# Tests, coverage and evidence (the image serves the app, it does not run the suite)
+tests
+.coveragerc
+.coverage
+htmlcov
+coverage.xml
+evidence
+.github
+
+# Documents and notes
+docs
+*.md
