@@ -1,9 +1,8 @@
 """ProgressData: the series behind the progress charts (FR-14)."""
 from datetime import date, timedelta
 
-from models.csv_store import store
-from models.meal import Meal
 from models.workout import Workout
+from services import nutrition
 
 
 class ProgressData:
@@ -31,7 +30,7 @@ class ProgressData:
     @staticmethod
     def _bucket(workouts, intake, start, end, kind):
         start_text, end_text = start.isoformat(), end.isoformat()
-        in_range = [w for w in workouts if start_text <= w.date <= end_text]
+        in_range = [workout for workout in workouts if start_text <= workout.date <= end_text]
         recorded = [day for day in intake if start_text <= day <= end_text]
         if kind == "day":
             label = f"{start.day} {start.strftime('%b')}"
@@ -40,8 +39,9 @@ class ProgressData:
         return {
             "label": label, "start": start_text, "end": end_text,
             "workouts": len(in_range),
-            "minutes": sum(w.minutes or 0 for w in in_range),
-            "calories": round(sum(w.calories for w in in_range if w.calories is not None), 1),
+            "minutes": sum(workout.minutes or 0 for workout in in_range),
+            "calories": round(sum(workout.calories for workout in in_range
+                                  if workout.calories is not None), 1),
             "intake": sum(intake[day] for day in recorded),
             "days_recorded": len(recorded),
         }
@@ -49,11 +49,7 @@ class ProgressData:
     @staticmethod
     def intake_by_date(user_id):
         """Total calories per recorded day, using the same values as the daily total (FR-10)."""
-        totals = {}
-        for row in store.find(Meal.TABLE, userId=user_id):
-            meal = Meal.from_row(row)
-            totals[meal.date] = totals.get(meal.date, 0) + meal.total()
-        return totals
+        return nutrition.intake_by_date(user_id)
 
     # ---------------------------------------------------------------- bars
     @classmethod

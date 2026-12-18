@@ -1,7 +1,7 @@
 """ProgressController: the progress charts (FR-14)."""
 from flask import Blueprint, flash, request
 
-from controllers.auth_utils import current_user, login_required
+from controllers.common.auth_utils import current_user, login_required
 from models.goal import Goal
 from services.progress_data import ProgressData
 from views.progress_view import ProgressView
@@ -65,11 +65,3 @@ class ProgressController:
             charts.append({"key": key, "title": title, "caption": caption, "bars": bars,
                            "empty": all(bar["value"] == 0 for bar in bars)})
         return charts
-
-
-def register(app):
-    controller = ProgressController()
-    blueprint = Blueprint("progress", __name__)
-    blueprint.add_url_rule("/progress", "index", login_required(controller.index))
-    app.register_blueprint(blueprint)
-    app.config["NAV"].append((35, "Progress", "progress.index"))

@@ -1,24 +1,18 @@
-"""Goal model: one fitness goal and the progress made toward it (stored in goals.csv)."""
-from datetime import date, timedelta
+"""Goal: one fitness goal and the progress made toward it.
 
-from .csv_store import TableSpec, store
-from .meal import Meal
-from .workout import Workout
+The record lives in goals.csv, but this class never touches the file: it asks the
+repository for it. How progress is measured depends on the goal type, so the measuring
+itself is a set of strategies in services/goal_progress.py.
+"""
+from datetime import timedelta
 
 
-def _to_float(value):
-    try:
-        return float(value) if value not in (None, "") else None
-    except (TypeError, ValueError):
-        return None
+def _repositories():
+    from repositories import current
+    return current()
 
 
 class Goal:
-    TABLE = TableSpec(
-        "goals.csv",
-        ["goalId", "userId", "goalType", "targetValue", "startDate", "targetDate", "status"],
-        "goalId",
-    )
     # Every supported measurement, with the range a target value may take (FR-12).
     TYPES = {
         "workout_count": {"label": "Workouts per week", "unit": "workouts/week", "direction": "at_least",
@@ -45,10 +39,7 @@ class Goal:
     # ------------------------------------------------------------ creation
     @classmethod
     def create(cls, user_id, goal_type, target_value, start_date, target_date):
-        row = {"userId": user_id, "goalType": goal_type, "targetValue": target_value,
-               "startDate": start_date, "targetDate": target_date, "status": "active"}
-        goal_id = store.append(cls.TABLE, row)
-        return cls(goal_id, user_id, goal_type, target_value, start_date, target_date, "active")
+        return _repositories().goals.add(user_id, goal_type, target_value, start_date, target_date)
 
     @classmethod
     def default_target_date(cls, start):
@@ -57,39 +48,26 @@ class Goal:
 
     # -------------------------------------------------------------- reading
     @classmethod
-    def from_row(cls, row):
-        return cls(int(row["goalId"]), int(row["userId"]), row.get("goalType", ""),
-                   _to_float(row.get("targetValue")), row.get("startDate", ""),
-                   row.get("targetDate", ""), row.get("status") or "active")
-
-    @classmethod
     def get(cls, goal_id):
-        rows = store.find(cls.TABLE, goalId=goal_id)
-        return cls.from_row(rows[0]) if rows else None
+        return _repositories().goals.get(goal_id)
 
     @classmethod
     def get_for_user(cls, goal_id, user_id):
         """Return the goal only if it exists and belongs to the user (FR-13)."""
-        rows = store.find(cls.TABLE, goalId=goal_id, userId=user_id)
-        return cls.from_row(rows[0]) if rows else None
+        return _repositories().goals.get_for_user(goal_id, user_id)
 
     @classmethod
     def for_user(cls, user_id):
-        """All goals of the user: active first, then the newest start date."""
-        goals = [cls.from_row(row) for row in store.find(cls.TABLE, userId=user_id)]
-        return sorted(goals, key=lambda g: (g.status != "active", g.start_date, g.goal_id), reverse=False)
+        """All goals of the user: active first, then the oldest start date."""
+        return _repositories().goals.for_user(user_id)
 
     @classmethod
     def active_for_user(cls, user_id):
-        return [goal for goal in cls.for_user(user_id) if goal.status == "active"]
+        return _repositories().goals.active_for_user(user_id)
 
     # ------------------------------------------------------------- updating
-    def to_row(self):
-        return {"userId": self.user_id, "goalType": self.goal_type, "targetValue": self.target_value,
-                "startDate": self.start_date, "targetDate": self.target_date, "status": self.status}
-
     def save(self):
-        if not store.update(self.TABLE, self.goal_id, self.to_row()):
+        if not _repositories().goals.save(self):
             raise OSError("The goal no longer exists.")
 
     def set_status(self, status):
@@ -99,7 +77,7 @@ class Goal:
         self.save()
 
     def delete(self):
-        store.delete(self.TABLE, self.goal_id)
+        _repositories().goals.delete(self.goal_id)
 
     # ------------------------------------------------------------- progress
     @property
@@ -127,65 +105,8 @@ class Goal:
     def progress(self, today=None):
         """Progress toward this goal from the saved records.
 
-        Returns a dictionary, or None when the stored dates cannot be read.
-        The period runs from the start date to the target date, and stops at today.
+        Returns a dictionary, or None when the stored dates cannot be read. The period
+        runs from the start date to the target date, and stops at today.
         """
-        today = today or date.today()
-        try:
-            start = date.fromisoformat(self.start_date)
-            end = date.fromisoformat(self.target_date)
-        except (TypeError, ValueError):
-            return None
-        if end > today:
-            end = today
-        if end < start:
-            end = start
-        days = (end - start).days + 1
-        weeks = max(days / 7.0, 1 / 7.0)
-        start_text, end_text = start.isoformat(), end.isoformat()
-
-        records = 0
-        if self.goal_type == "calorie_intake":
-            totals = self._meal_totals(start_text, end_text)
-            records = len(totals)  # only the days with recorded meals can be averaged honestly
-            current = sum(totals.values()) / records if records else 0
-        else:
-            workouts = [w for w in Workout.for_user(self.user_id) if start_text <= w.date <= end_text]
-            records = len(workouts)
-            if self.goal_type == "workout_count":
-                current = len(workouts) / weeks
-            elif self.goal_type == "workout_minutes":
-                current = sum(w.minutes or 0 for w in workouts) / weeks
-            elif self.goal_type == "calories_burned":
-                current = sum(w.calories or 0 for w in workouts) / weeks
-            else:
-                return None
-        return self._summary(current, days, weeks, records, start, end)
-
-    def _summary(self, current, days, weeks, records, start, end):
-        target = self.target_value or 0
-        current = round(current, 1)
-        if not records:  # nothing recorded yet, so nothing has been met
-            met, percent = False, 0.0
-        elif self.direction == "at_most":
-            met = current <= target
-            percent = 100.0 if current <= target else (100.0 * target / current if current else 100.0)
-        else:
-            met = current >= target
-            percent = 100.0 * current / target if target else 0.0
-        return {
-            "current": current, "target": target, "unit": self.unit, "met": met,
-            "percent": max(0.0, min(100.0, round(percent, 1))),
-            "days": days, "weeks": round(weeks, 1), "records": records,
-            "start": start.isoformat(), "end": end.isoformat(),
-        }
-
-    def _meal_totals(self, start_text, end_text):
-        """Total calories per recorded day between the two dates (FR-10 values)."""
-        totals = {}
-        for row in store.find(Meal.TABLE, userId=self.user_id):
-            meal = Meal.from_row(row)
-            if start_text <= meal.date <= end_text:
-                totals[meal.date] = totals.get(meal.date, 0) + meal.total()
-        return totals
-
+        from services.goal_progress import measure_progress
+        return measure_progress(self, today)

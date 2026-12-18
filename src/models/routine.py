@@ -1,17 +1,17 @@
-"""Routine model: one workout routine and its publication state (stored in routines.csv)."""
+"""Routine: one workout routine and its publication state.
+
+The records live in routines.csv and routine_exercises.csv, but this class never touches
+the files: it asks the repositories for them.
+"""
 from datetime import date
 
-from .csv_store import TableSpec, store
-from .routine_exercise import RoutineExercise
+
+def _repositories():
+    from repositories import current
+    return current()
 
 
 class Routine:
-    TABLE = TableSpec(
-        "routines.csv",
-        ["routineId", "userId", "title", "description", "isPublished", "publishedOn",
-         "copiedFromRoutineId", "createdDate"],
-        "routineId",
-    )
     TITLE_MAX = 80
     DESCRIPTION_MAX = 500
 
@@ -29,56 +29,48 @@ class Routine:
     # ------------------------------------------------------------ creation
     @classmethod
     def create(cls, user_id, title, description="", exercises=None):
-        """Save a routine and its exercises. Without exercises it is saved empty (validation is the caller's job)."""
-        routine_id = store.append(cls.TABLE, {
-            "userId": user_id, "title": title, "description": description,
-            "isPublished": "no", "publishedOn": "", "copiedFromRoutineId": "",
-            "createdDate": date.today().isoformat()})
-        if exercises:
-            RoutineExercise.replace_for_routine(routine_id, exercises)
-        return cls.get(routine_id)
+        """Save a routine and its exercises. Without exercises it is saved empty (validation is the caller's job).
 
-    @classmethod
-    def from_row(cls, row):
-        copied = (row.get("copiedFromRoutineId") or "").strip()
-        return cls(int(row["routineId"]), int(row["userId"]), row.get("title", ""),
-                   row.get("description", ""), (row.get("isPublished") or "no").strip().lower() == "yes",
-                   row.get("publishedOn", ""), int(copied) if copied.isdigit() else None,
-                   row.get("createdDate", ""))
+        If the exercises cannot be saved, the routine is removed again, so a failed save
+        never leaves a routine without its exercises behind.
+        """
+        routine = _repositories().routines.add(user_id, title, description,
+                                               created_date=date.today().isoformat())
+        if exercises:
+            try:
+                _repositories().routine_exercises.replace_for_routine(routine.routine_id, exercises)
+            except OSError:
+                _repositories().routines.delete(routine.routine_id)
+                raise
+        return routine
 
     # ------------------------------------------------------------- reading
     @classmethod
     def get(cls, routine_id):
-        rows = store.find(cls.TABLE, routineId=routine_id)
-        return cls.from_row(rows[0]) if rows else None
+        return _repositories().routines.get(routine_id)
 
     @classmethod
     def get_for_user(cls, routine_id, user_id):
         """Return the routine only if it exists and belongs to the user."""
-        rows = store.find(cls.TABLE, routineId=routine_id, userId=user_id)
-        return cls.from_row(rows[0]) if rows else None
+        return _repositories().routines.get_for_user(routine_id, user_id)
 
     @classmethod
     def for_user(cls, user_id):
         """The user's own routines, newest first."""
-        routines = [cls.from_row(row) for row in store.find(cls.TABLE, userId=user_id)]
-        return sorted(routines, key=lambda r: (r.created_date, r.routine_id), reverse=True)
+        return _repositories().routines.for_user(user_id)
 
     @classmethod
-    def published(cls, exclude_user_id=None):
+    def published(cls, exclude_user_id=None, search=None, creator_id=None):
         """Every published routine, newest publication first (FR-19)."""
-        routines = [cls.from_row(row) for row in store.read_all(cls.TABLE)]
-        routines = [r for r in routines if r.is_published]
-        if exclude_user_id is not None:
-            routines = [r for r in routines if r.user_id != exclude_user_id]
-        return sorted(routines, key=lambda r: (r.published_on, r.routine_id), reverse=True)
+        return _repositories().routines.published(exclude_user_id, search, creator_id)
 
     @classmethod
-    def published_by_others(cls, user_id):
-        return cls.published(exclude_user_id=user_id)
+    def published_by_others(cls, user_id, search=None, creator_id=None):
+        """Published routines of other users, optionally narrowed by title and creator (FR-23)."""
+        return cls.published(exclude_user_id=user_id, search=search, creator_id=creator_id)
 
     def exercises(self):
-        return RoutineExercise.for_routine(self.routine_id)
+        return _repositories().routine_exercises.for_routine(self.routine_id)
 
     def exercise_count(self):
         return len(self.exercises())
@@ -91,15 +83,8 @@ class Routine:
         return False
 
     # ------------------------------------------------------------ updating
-    def to_row(self):
-        return {"userId": self.user_id, "title": self.title, "description": self.description,
-                "isPublished": "yes" if self.is_published else "no",
-                "publishedOn": self.published_on,
-                "copiedFromRoutineId": "" if self.copied_from_routine_id is None else self.copied_from_routine_id,
-                "createdDate": self.created_date}
-
     def save(self):
-        if not store.update(self.TABLE, self.routine_id, self.to_row()):
+        if not _repositories().routines.save(self):
             raise OSError("The routine no longer exists.")
 
     def is_publishable(self):
@@ -115,8 +100,8 @@ class Routine:
         self.save()
 
     def delete(self):
-        RoutineExercise.delete_for_routine(self.routine_id)
-        store.delete(self.TABLE, self.routine_id)
+        _repositories().routine_exercises.delete_for_routine(self.routine_id)
+        _repositories().routines.delete(self.routine_id)
 
     def copy_for(self, user_id):
         """Save an independent copy of this routine under another user (FR-20)."""

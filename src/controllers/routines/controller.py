@@ -3,8 +3,8 @@ from itertools import zip_longest
 
 from flask import Blueprint, flash, redirect, request, url_for
 
-from controllers.auth_utils import current_user, login_required
-from controllers.form_utils import parse_number
+from controllers.common.auth_utils import current_user, login_required
+from controllers.common.form_utils import parse_number
 from models.routine import Routine
 from models.routine_exercise import RoutineExercise
 from views.routine_view import RoutineView
@@ -74,7 +74,10 @@ class RoutineController:
             routine.save()
             RoutineExercise.replace_for_routine(routine.routine_id, exercises)
         except OSError:
-            RoutineExercise.replace_for_routine(routine.routine_id, old_exercises)  # restore the last saved list
+            try:  # restore the last saved list
+                RoutineExercise.replace_for_routine(routine.routine_id, old_exercises)
+            except OSError:
+                pass  # the storage failed twice; the message below is still the honest one
             errors = ["The routine could not be updated. Your previous version was kept."]
             return RoutineView.form_page(title="Edit routine", errors=errors, form=request.form,
                                          rows=self._rows_from_form(request.form)), 500
@@ -152,17 +155,3 @@ class RoutineController:
         if not exercises and not errors:
             errors.append("Add at least one exercise with a name and repetitions or minutes.")
         return {"title": title, "description": description}, exercises, errors
-
-
-def register(app):
-    controller = RoutineController()
-    blueprint = Blueprint("routine", __name__)
-    blueprint.add_url_rule("/routines", "index", login_required(controller.index))
-    blueprint.add_url_rule("/routines/new", "create", login_required(controller.create), methods=["GET", "POST"])
-    blueprint.add_url_rule("/routines/<int:routine_id>", "detail", login_required(controller.detail))
-    blueprint.add_url_rule("/routines/<int:routine_id>/edit", "edit", login_required(controller.edit),
-                           methods=["GET", "POST"])
-    blueprint.add_url_rule("/routines/<int:routine_id>/delete", "delete", login_required(controller.delete),
-                           methods=["GET", "POST"])
-    app.register_blueprint(blueprint)
-    app.config["NAV"].append((25, "Routines", "routine.index"))

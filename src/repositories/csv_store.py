@@ -1,4 +1,8 @@
-"""CsvStore: the only class that reads and writes the CSV files (Model layer)."""
+"""CsvStore: the only class that reads and writes the CSV files.
+
+It knows nothing about users, workouts or goals: it is a small table store, and every
+repository in this package is built on top of it.
+"""
 import csv
 import os
 import threading
@@ -91,7 +95,3 @@ class CsvStore:
             if removed:
                 self._write_all(table, kept)
             return removed
-
-
-# One shared store for the whole application (configured in app.create_app).
-store = CsvStore()

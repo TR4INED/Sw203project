@@ -5,7 +5,7 @@
   'name': user.name, 'birth_date': user.birth_date, 'sex': user.sex,
   'height_cm': user.height_cm if user.height_cm is not none else '',
   'weight_kg': user.weight_kg if user.weight_kg is not none else '',
-  'activity_level': user.activity_level } %}
+  'activity_level': user.activity_level, 'units': system} %}
 <div class="card">
   <h1>My profile</h1>
   <p class="muted">Signed in as {{ user.email }}. Your height, weight, and activity level are used for calorie estimates.</p>
@@ -21,10 +21,30 @@
       <option value="male" {% if f.get('sex') == 'male' %}selected{% endif %}>Male</option>
       <option value="female" {% if f.get('sex') == 'female' %}selected{% endif %}>Female</option>
     </select>
-    <label for="height_cm">Height (cm)</label>
-    <input id="height_cm" name="height_cm" inputmode="decimal" value="{{ f.get('height_cm', '') }}">
-    <label for="weight_kg">Weight (kg)</label>
-    <input id="weight_kg" name="weight_kg" inputmode="decimal" value="{{ f.get('weight_kg', '') }}">
+
+    <label for="units">Units</label>
+    <select id="units" name="units">
+      <option value="metric" {% if system == 'metric' %}selected{% endif %}>Metric (kg, cm)</option>
+      <option value="imperial" {% if system == 'imperial' %}selected{% endif %}>Imperial (lb, in)</option>
+    </select>
+    <p class="hint">Every weight, height and body measurement in the app is shown in this system.</p>
+
+    {% if system == 'imperial' %}
+      <label for="height_in">Height ({{ unit_labels.height }})</label>
+      <input id="height_in" name="height_in" inputmode="decimal"
+             value="{{ f.get('height_in', user.height_cm|unit_height_number(system)) }}">
+      <label for="weight_lb">Weight ({{ unit_labels.weight }})</label>
+      <input id="weight_lb" name="weight_lb" inputmode="decimal"
+             value="{{ f.get('weight_lb', user.weight_kg|unit_weight_number(system)) }}">
+    {% else %}
+      <label for="height_cm">Height ({{ unit_labels.height }})</label>
+      <input id="height_cm" name="height_cm" inputmode="decimal"
+             value="{{ f.get('height_cm', user.height_cm|unit_height_number(system)) }}">
+      <label for="weight_kg">Weight ({{ unit_labels.weight }})</label>
+      <input id="weight_kg" name="weight_kg" inputmode="decimal"
+             value="{{ f.get('weight_kg', user.weight_kg|unit_weight_number(system)) }}">
+    {% endif %}
+
     <label for="activity_level">Activity level</label>
     <select id="activity_level" name="activity_level">
       <option value="">Not set</option>

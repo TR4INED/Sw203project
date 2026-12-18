@@ -3,8 +3,8 @@ from datetime import date
 
 from flask import Blueprint, flash, redirect, request, url_for
 
-from controllers.auth_utils import current_user, login_required
-from controllers.form_utils import parse_date, parse_number
+from controllers.common.auth_utils import current_user, login_required
+from controllers.common.form_utils import parse_date, parse_number
 from models.workout import Workout
 from services.health_calculator import HealthCalculator
 from views.tracker_view import TrackerView
@@ -138,17 +138,3 @@ class TrackerController:
         if calories is None:
             return None, "A calorie estimate could not be calculated for this workout."
         return calories, None
-
-
-def register(app):
-    controller = TrackerController()
-    blueprint = Blueprint("tracker", __name__)
-    blueprint.add_url_rule("/workouts", "history", login_required(controller.history))
-    blueprint.add_url_rule("/workouts/new", "add_workout", login_required(controller.add_workout),
-                           methods=["GET", "POST"])
-    blueprint.add_url_rule("/workouts/<int:workout_id>/edit", "edit_workout",
-                           login_required(controller.edit_workout), methods=["GET", "POST"])
-    blueprint.add_url_rule("/workouts/<int:workout_id>/delete", "delete_workout",
-                           login_required(controller.delete_workout), methods=["GET", "POST"])
-    app.register_blueprint(blueprint)
-    app.config["NAV"].append((20, "Workouts", "tracker.history"))
