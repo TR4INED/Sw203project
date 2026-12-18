@@ -18,6 +18,7 @@ DOMAINS = (
     "sharing",
     "summary",
     "measurements",   # FR-22
+    "calculators",    # FR-25
 )
 
 

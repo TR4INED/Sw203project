@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Calculators - Health Tracker{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Calculators</h1>
+  <p class="muted">BMI, BMR, TDEE and your one-rep max from one set of numbers. Enter them in
+    {{ unit_labels.weight }} and {{ unit_labels.height }}, the units on your
+    <a href="{{ url_for('auth.profile') }}">profile</a>.</p>
+  {% if errors %}<ul class="errors">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  <form method="post" class="form" novalidate>
+    <label for="weight">Weight ({{ unit_labels.weight }})</label>
+    <input id="weight" name="weight" inputmode="decimal" value="{{ form.get('weight', '') }}" required>
+    <label for="height">Height ({{ unit_labels.height }})</label>
+    <input id="height" name="height" inputmode="decimal" value="{{ form.get('height', '') }}" required>
+    <label for="age">Age (years)</label>
+    <input id="age" name="age" inputmode="numeric" value="{{ form.get('age', '') }}" required>
+    <label for="sex">Sex</label>
+    <select id="sex" name="sex">
+      <option value="">Not set</option>
+      <option value="male" {% if form.get('sex') == 'male' %}selected{% endif %}>Male</option>
+      <option value="female" {% if form.get('sex') == 'female' %}selected{% endif %}>Female</option>
+    </select>
+    <label for="activity_level">Activity level</label>
+    <select id="activity_level" name="activity_level">
+      <option value="">Not set</option>
+      {% for level in activity_levels %}
+        <option value="{{ level }}" {% if form.get('activity_level') == level %}selected{% endif %}>{{ level|capitalize }}</option>
+      {% endfor %}
+    </select>
+    <label for="lift_weight">Weight lifted ({{ unit_labels.weight }}, for the one-rep max)</label>
+    <input id="lift_weight" name="lift_weight" inputmode="decimal" value="{{ form.get('lift_weight', '') }}">
+    <label for="reps">Repetitions (for the one-rep max)</label>
+    <input id="reps" name="reps" inputmode="numeric" value="{{ form.get('reps', '') }}">
+    <p class="hint">Leave the last two empty if you only want BMI, BMR and TDEE.</p>
+    <div class="actions"><button type="submit">Calculate</button></div>
+  </form>
+</div>
+
+{% if results %}
+<div class="card">
+  <h2>Your results</h2>
+  <div class="grid">
+    {% for result in results %}
+      <div class="card">
+        <h3>{{ result.label }}</h3>
+        {% if result.available %}
+          <p class="total">{{ result.display }}</p>
+          <p class="hint">{{ result.detail }}</p>
+        {% else %}
+          <p class="muted">{{ result.detail }}</p>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>What each formula does</h2>
+  <table>
+    <thead><tr><th>Formula</th><th>What it tells you</th></tr></thead>
+    <tbody>
+      <tr><td>BMI</td><td>Weight for your height, as a rough screening number for adults.</td></tr>
+      <tr><td>BMR</td><td>The energy your body uses at rest, from the Mifflin-St Jeor equation.</td></tr>
+      <tr><td>TDEE</td><td>Your BMR multiplied by how active you are: what you burn in a day.</td></tr>
+      <tr><td>1RM</td><td>The most you could lift once, estimated from a set you have done (Epley).</td></tr>
+    </tbody>
+  </table>
+  <p class="hint">These are estimates for general information, not medical advice.</p>
+</div>
+{% endblock %}
