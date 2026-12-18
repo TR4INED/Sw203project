@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - Health Tracker{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ title }}</h1>
+  <p class="muted">Enter the values in {{ unit_labels.weight }} and {{ unit_labels.length }}.</p>
+  {% if errors %}<ul class="errors">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  <form method="post" class="form" novalidate>
+    <label for="date">Date</label>
+    <input id="date" name="date" type="date" max="{{ today }}" value="{{ form.get('date', '') }}" required>
+    <label for="weight">Weight ({{ unit_labels.weight }})</label>
+    <input id="weight" name="weight" inputmode="decimal" value="{{ form.get('weight', '') }}" required>
+    <label for="waist">Waist ({{ unit_labels.length }}, optional)</label>
+    <input id="waist" name="waist" inputmode="decimal" value="{{ form.get('waist', '') }}">
+    <label for="chest">Chest ({{ unit_labels.length }}, optional)</label>
+    <input id="chest" name="chest" inputmode="decimal" value="{{ form.get('chest', '') }}">
+    <label for="hips">Hips ({{ unit_labels.length }}, optional)</label>
+    <input id="hips" name="hips" inputmode="decimal" value="{{ form.get('hips', '') }}">
+    <label for="notes">Notes (optional)</label>
+    <textarea id="notes" name="notes" rows="2">{{ form.get('notes', '') }}</textarea>
+    <div class="actions">
+      <button type="submit">Save measurements</button>
+      <a href="{{ url_for('measurement.index') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
