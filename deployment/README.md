@@ -19,7 +19,8 @@ python src/app.py
 
 Open http://127.0.0.1:5000 in a browser.
 
-The pages are: Dashboard, Daily summary, Workouts, Routines, Meals, Progress, Goals, Shared routines and Profile.
+The pages are: Dashboard, Daily summary, Workouts, Routines, Meals, Progress, Goals,
+Measurements, Shared routines, Calculators, Export and Profile.
 
 ## Demo account (seed data)
 
@@ -40,11 +41,30 @@ python -m pytest
 
 The tests use a temporary data folder, so they never change the files in `data/`.
 
+With the coverage gate (the same command CI runs):
+
+```bash
+python -m pytest --cov=src --cov-report=term-missing --cov-report=html --cov-report=xml
+```
+
+`.coveragerc` sets the source, omits the templates and static files, and sets
+`fail_under = 80`, so this command fails when coverage drops under 80 percent. The suite
+is 412 tests, and `tests/integration/` drives every route through the test client.
+
 ## Configuration
+
+The application builds itself from a configuration name, chosen with `APP_CONFIG`:
+
+| Configuration | Used for | Data folder | Secret key |
+|---|---|---|---|
+| `development` (default) | `python src/app.py` | `data/` in the repository root | the development default |
+| `testing` | the automated tests | a new temporary folder for every app | a fixed test key |
+| `production` | a real deployment | `DATA_DIR` | `SECRET_KEY` is required |
 
 | Setting | Environment variable | Default |
 |---|---|---|
-| Secret key for sessions | `SECRET_KEY` | `dev-secret-change-me` (change it outside development) |
+| Configuration name | `APP_CONFIG` | `development` |
+| Secret key for sessions | `SECRET_KEY` | `dev-secret-change-me` (the production configuration refuses this) |
 | Folder with the CSV files | `DATA_DIR` | `data/` in the repository root |
 
 ## Data files
@@ -58,5 +78,6 @@ The tests use a temporary data folder, so they never change the files in `data/`
 | `data/goals.csv` | Fitness goals and their status |
 | `data/routines.csv` | Workout routines and their publication state |
 | `data/routine_exercises.csv` | The exercises of each routine, in order |
+| `data/measurements.csv` | Body measurements per date: weight, waist, chest and hips (FR-22) |
 
 Each file starts with a header row. If a file is missing, the application creates it with its header row. To start from a clean state, delete the CSV files you want to reset.

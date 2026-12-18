@@ -1,10 +1,16 @@
-"""Meal model: one logged meal (stored in meals.csv). Its food items are in food_items.csv."""
-from .csv_store import TableSpec, store
-from .food_item import FoodItem
+"""Meal: one logged meal. Its food items have their own record file.
+
+The records live in meals.csv and food_items.csv, but this class never touches the
+files: it asks the repositories for them.
+"""
+
+
+def _repositories():
+    from repositories import current
+    return current()
 
 
 class Meal:
-    TABLE = TableSpec("meals.csv", ["mealId", "userId", "date", "mealType"], "mealId")
     MEAL_TYPES = ("breakfast", "lunch", "dinner", "snack")
 
     def __init__(self, meal_id, user_id, date, meal_type):
@@ -13,38 +19,34 @@ class Meal:
         self.date = date
         self.meal_type = meal_type
 
-    @classmethod
-    def from_row(cls, row):
-        return cls(int(row["mealId"]), int(row["userId"]), row.get("date", ""), row.get("mealType", ""))
-
+    # -------------------------------------------------------------- queries
     @classmethod
     def create(cls, user_id, date, meal_type):
-        meal_id = store.append(cls.TABLE, {"userId": user_id, "date": date, "mealType": meal_type})
-        return cls(meal_id, user_id, date, meal_type)
+        return _repositories().meals.add(user_id, date, meal_type)
 
     @classmethod
     def get_for_user(cls, meal_id, user_id):
         """Return the meal only if it exists and belongs to the user."""
-        rows = store.find(cls.TABLE, mealId=meal_id, userId=user_id)
-        return cls.from_row(rows[0]) if rows else None
+        return _repositories().meals.get_for_user(meal_id, user_id)
 
     @classmethod
     def for_user_on(cls, user_id, date):
-        meals = [cls.from_row(row) for row in store.find(cls.TABLE, userId=user_id, date=date)]
-        return sorted(meals, key=lambda m: m.meal_id)
+        return _repositories().meals.for_user_on(user_id, date)
+
+    @classmethod
+    def for_user(cls, user_id):
+        """Every meal of the user, oldest first."""
+        return _repositories().meals.for_user(user_id)
 
     @classmethod
     def daily_total(cls, user_id, date):
         """Total calories of all meals on a date: returns (total, skipped_item_count)."""
-        total, skipped = 0, 0
-        for meal in cls.for_user_on(user_id, date):
-            meal_total, meal_skipped = meal.total_and_skipped()
-            total += meal_total
-            skipped += meal_skipped
-        return total, skipped
+        from services.nutrition import daily_total
+        return daily_total(user_id, date)
 
+    # ------------------------------------------------------------ behaviour
     def items(self):
-        return FoodItem.for_meal(self.meal_id)
+        return _repositories().food_items.for_meal(self.meal_id)
 
     def total_and_skipped(self):
         """Sum the calories of the items. Items with missing or invalid calories are skipped."""
@@ -61,10 +63,9 @@ class Meal:
         return self.total_and_skipped()[0]
 
     def save(self):
-        changes = {"date": self.date, "mealType": self.meal_type}
-        if not store.update(self.TABLE, self.meal_id, changes):
+        if not _repositories().meals.save(self):
             raise OSError("The meal no longer exists.")
 
     def delete(self):
-        FoodItem.delete_for_meal(self.meal_id)
-        store.delete(self.TABLE, self.meal_id)
+        _repositories().food_items.delete_for_meal(self.meal_id)
+        _repositories().meals.delete(self.meal_id)

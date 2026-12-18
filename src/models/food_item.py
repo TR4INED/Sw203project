@@ -1,14 +1,16 @@
-"""FoodItem model: one food inside a meal (stored in food_items.csv)."""
-from .csv_store import TableSpec, store
+"""FoodItem: one food inside a meal.
+
+The record lives in food_items.csv, but this class never touches the file: it asks the
+repository for it.
+"""
+
+
+def _repositories():
+    from repositories import current
+    return current()
 
 
 class FoodItem:
-    TABLE = TableSpec(
-        "food_items.csv",
-        ["itemId", "mealId", "name", "quantity", "serving", "calories"],
-        "itemId",
-    )
-
     def __init__(self, item_id, meal_id, name, quantity, serving, calories):
         self.item_id = item_id
         self.meal_id = meal_id
@@ -17,33 +19,26 @@ class FoodItem:
         self.serving = serving
         self.calories = calories  # text as stored; use calories_value for the number
 
-    @classmethod
-    def from_row(cls, row):
-        return cls(int(row["itemId"]), int(row["mealId"]), row.get("name", ""),
-                    row.get("quantity", ""), row.get("serving", ""), row.get("calories", ""))
-
+    # -------------------------------------------------------------- queries
     @classmethod
     def create(cls, meal_id, name, quantity, serving, calories):
-        row = {"mealId": meal_id, "name": name, "quantity": quantity,
-                "serving": serving, "calories": calories}
-        item_id = store.append(cls.TABLE, row)
-        return cls(item_id, meal_id, name, quantity, serving, calories)
+        return _repositories().food_items.add(meal_id, name, quantity, serving, calories)
 
     @classmethod
     def for_meal(cls, meal_id):
-        return [cls.from_row(row) for row in store.find(cls.TABLE, mealId=meal_id)]
+        return _repositories().food_items.for_meal(meal_id)
 
     @classmethod
     def get(cls, item_id):
-        rows = store.find(cls.TABLE, itemId=item_id)
-        return cls.from_row(rows[0]) if rows else None
+        return _repositories().food_items.get(item_id)
 
     @classmethod
     def delete_for_meal(cls, meal_id):
-        return store.delete_where(cls.TABLE, "mealId", meal_id)
+        return _repositories().food_items.delete_for_meal(meal_id)
 
+    # ------------------------------------------------------------ behaviour
     def delete(self):
-        store.delete(self.TABLE, self.item_id)
+        _repositories().food_items.delete(self.item_id)
 
     @property
     def calories_value(self):

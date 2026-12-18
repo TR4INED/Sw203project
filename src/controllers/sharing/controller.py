@@ -1,7 +1,7 @@
 """SharingController: publish routines, browse shared routines and save copies (FR-18 to FR-20)."""
 from flask import Blueprint, flash, redirect, request, url_for
 
-from controllers.auth_utils import current_user, login_required
+from controllers.common.auth_utils import current_user, login_required
 from models.routine import Routine
 from models.user import User
 from views.sharing_view import SharingView
@@ -10,17 +10,23 @@ from views.sharing_view import SharingView
 class SharingController:
     # ---------------------------------------------------------------- FR-19
     def index(self):
+        """The shared collection, optionally searched by title and narrowed to one creator (FR-23)."""
         user = current_user()
+        search = (request.args.get("q") or "").strip()
+        creator_id = self._selected_creator(request.args.get("creator"))
         try:
             own = Routine.for_user(user.user_id)
-            shared = Routine.published_by_others(user.user_id)
+            creators = self._creators(Routine.published_by_others(user.user_id))
+            shared = Routine.published_by_others(user.user_id, search=search, creator_id=creator_id)
             items = [{"routine": routine, "exercises": routine.exercises(),
-                      "creator": self._creator_name(routine.user_id),
+                      "creator": creators.get(routine.user_id, "Unknown user"),
                       "copied": routine.owner_copy_exists(user.user_id)} for routine in shared]
         except OSError:
             flash("The shared routines could not be retrieved. Please try again.", "error")
-            own, items = [], []
-        return SharingView.browse_page(own, items)
+            own, items, creators = [], [], {}
+        return SharingView.browse_page(own, items, search=search, creators=creators,
+                                       selected_creator=creator_id,
+                                       filtered=bool(search) or creator_id is not None)
 
     def detail(self, routine_id):
         user = current_user()
@@ -104,17 +110,26 @@ class SharingController:
             return "Unknown user"
         return user.name if user else "Unknown user"
 
+    # ---------------------------------------------------------------- FR-23
+    def _creators(self, published_routines):
+        """{user_id: name} for everyone who has published a routine, for the filter menu.
 
-def register(app):
-    controller = SharingController()
-    blueprint = Blueprint("sharing", __name__)
-    blueprint.add_url_rule("/shared", "index", login_required(controller.index))
-    blueprint.add_url_rule("/shared/<int:routine_id>", "detail", login_required(controller.detail))
-    blueprint.add_url_rule("/shared/<int:routine_id>/publish", "publish",
-                           login_required(controller.publish), methods=["POST"])
-    blueprint.add_url_rule("/shared/<int:routine_id>/unpublish", "unpublish",
-                           login_required(controller.unpublish), methods=["POST"])
-    blueprint.add_url_rule("/shared/<int:routine_id>/copy", "copy",
-                           login_required(controller.copy), methods=["POST"])
-    app.register_blueprint(blueprint)
-    app.config["NAV"].append((50, "Shared routines", "sharing.index"))
+        It is built from the whole collection, not the filtered one, so the menu does not
+        collapse to the creator already chosen.
+        """
+        creators = {}
+        for routine in published_routines:
+            if routine.user_id not in creators:
+                creators[routine.user_id] = self._creator_name(routine.user_id)
+        return dict(sorted(creators.items(), key=lambda item: item[1].lower()))
+
+    @staticmethod
+    def _selected_creator(requested):
+        """The creator the user filtered by, or None (FR-23 invalid-creator scenario)."""
+        text = (requested or "").strip()
+        if not text:
+            return None
+        if not text.isdigit():
+            flash("Choose a creator from the list to filter the shared routines.", "error")
+            return None
+        return int(text)

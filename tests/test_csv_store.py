@@ -1,4 +1,4 @@
-from models.csv_store import CsvStore, TableSpec
+from repositories.csv_store import CsvStore, TableSpec
 
 TABLE = TableSpec("things.csv", ["thingId", "name", "color"], "thingId")
 

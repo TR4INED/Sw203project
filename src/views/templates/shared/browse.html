@@ -42,6 +42,24 @@
 
 <div class="card">
   <h2>Published by other users</h2>
+  <form method="get" class="form actions" action="{{ url_for('sharing.index') }}">
+    <label for="q">Search by title</label>
+    <input id="q" name="q" value="{{ search }}" placeholder="for example: full body" style="width:auto">
+    <label for="creator">Creator</label>
+    <select id="creator" name="creator" style="width:auto">
+      <option value="">Any creator</option>
+      {% for creator_id, creator_name in creators.items() %}
+        <option value="{{ creator_id }}" {% if selected_creator == creator_id %}selected{% endif %}>{{ creator_name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Search</button>
+    {% if filtered %}<a class="btn secondary" href="{{ url_for('sharing.index') }}">Clear</a>{% endif %}
+  </form>
+  {% if filtered %}
+    <p class="hint">{{ shared_items|length }} published routine(s) match
+      {% if search %}the title "{{ search }}"{% endif %}{% if search and selected_creator %} and {% endif %}
+      {% if selected_creator %}the creator you chose{% endif %}.</p>
+  {% endif %}
   {% if shared_items %}
   <table>
     <thead><tr><th>Routine</th><th>Created by</th><th>Exercises</th><th></th></tr></thead>
@@ -67,7 +85,11 @@
     </tbody>
   </table>
   {% else %}
-    <p>No published routines are available yet.</p>
+    {% if filtered %}
+      <p>No published routines match this search. Try another title, or choose a different creator.</p>
+    {% else %}
+      <p>No published routines are available yet.</p>
+    {% endif %}
   {% endif %}
 </div>
 {% endblock %}

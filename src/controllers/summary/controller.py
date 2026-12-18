@@ -3,8 +3,8 @@ from datetime import date
 
 from flask import Blueprint, flash, request
 
-from controllers.auth_utils import current_user, login_required
-from controllers.form_utils import parse_date
+from controllers.common.auth_utils import current_user, login_required
+from controllers.common.form_utils import parse_date
 from models.goal import Goal
 from models.meal import Meal
 from models.workout import Workout
@@ -66,11 +66,3 @@ class SummaryController:
         except OSError:
             data["goals"] = "unavailable"
         return data
-
-
-def register(app):
-    controller = SummaryController()
-    blueprint = Blueprint("summary", __name__)
-    blueprint.add_url_rule("/summary", "summary", login_required(controller.summary))
-    app.register_blueprint(blueprint)
-    app.config["NAV"].append((15, "Daily summary", "summary.summary"))

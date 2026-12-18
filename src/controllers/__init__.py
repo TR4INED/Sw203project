@@ -1,12 +1,28 @@
-"""Controllers: every module here that defines register(app) is registered automatically."""
+"""Controllers: one package per domain, each with its own blueprint.
+
+A domain package exposes ``register(app)``, which builds its blueprint and adds its
+navigation entries. Adding a domain means adding its package to DOMAINS and a folder
+next to the others; no other controller changes.
+"""
 import importlib
-import pkgutil
+
+# The order is only the order the blueprints are registered in; the navigation itself
+# is ordered by the first number of each entry.
+DOMAINS = (
+    "auth",
+    "workouts",
+    "meals",
+    "goals",
+    "progress",
+    "routines",
+    "sharing",
+    "summary",
+)
 
 
-def register_controllers(app):
-    for module_info in pkgutil.iter_modules(__path__):
-        module = importlib.import_module(f"{__name__}.{module_info.name}")
-        register = getattr(module, "register", None)
-        if callable(register):
-            register(app)
+def register_blueprints(app):
+    """Register every domain blueprint and sort the navigation entries."""
+    for name in DOMAINS:
+        module = importlib.import_module(f"{__name__}.{name}")
+        module.register(app)
     app.config["NAV"].sort()

@@ -4,8 +4,8 @@ from itertools import zip_longest
 
 from flask import Blueprint, flash, redirect, request, url_for
 
-from controllers.auth_utils import current_user, login_required
-from controllers.form_utils import parse_date, parse_number
+from controllers.common.auth_utils import current_user, login_required
+from controllers.common.form_utils import parse_date, parse_number
 from models.food_item import FoodItem
 from models.meal import Meal
 from views.meal_view import MealView
@@ -111,9 +111,12 @@ class MealController:
             for item in items:
                 FoodItem.create(meal.meal_id, item["name"], item["quantity"], item["serving"], item["calories"])
         except OSError:
-            FoodItem.delete_for_meal(meal.meal_id)  # restore the last saved items
-            for old in old_items:
-                FoodItem.create(meal.meal_id, old.name, old.quantity, old.serving, old.calories)
+            try:  # restore the last saved items
+                FoodItem.delete_for_meal(meal.meal_id)
+                for old in old_items:
+                    FoodItem.create(meal.meal_id, old.name, old.quantity, old.serving, old.calories)
+            except OSError:
+                pass  # the storage failed twice; the message below is still the honest one
             errors = ["The meal could not be updated. Your previous data was kept."]
             return MealView.meal_form(title="Edit meal", errors=errors, form=request.form,
                                         rows=self._rows_from_form(request.form)), 500
@@ -194,19 +197,3 @@ class MealController:
             errors.append("Add at least one food item with a name, quantity, and calories.")
         clean = {"date": meal_date.isoformat() if meal_date else "", "meal_type": meal_type}
         return clean, items, errors
-
-
-def register(app):
-    controller = MealController()
-    blueprint = Blueprint("meal", __name__)
-    blueprint.add_url_rule("/meals", "view_meals", login_required(controller.view_meals))
-    blueprint.add_url_rule("/meals/new", "add_meal", login_required(controller.add_meal), methods=["GET", "POST"])
-    blueprint.add_url_rule("/meals/target", "set_target", login_required(controller.set_target), methods=["POST"])
-    blueprint.add_url_rule("/meals/<int:meal_id>/edit", "edit_meal", login_required(controller.edit_meal),
-                            methods=["GET", "POST"])
-    blueprint.add_url_rule("/meals/<int:meal_id>/delete", "delete_meal", login_required(controller.delete_meal),
-                            methods=["GET", "POST"])
-    blueprint.add_url_rule("/meals/<int:meal_id>/items/<int:item_id>/delete", "delete_item",
-                            login_required(controller.delete_item), methods=["POST"])
-    app.register_blueprint(blueprint)
-    app.config["NAV"].append((30, "Meals", "meal.view_meals"))

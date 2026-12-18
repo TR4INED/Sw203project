@@ -3,8 +3,8 @@ from datetime import date
 
 from flask import Blueprint, flash, redirect, request, url_for
 
-from controllers.auth_utils import current_user, login_required
-from controllers.form_utils import parse_date, parse_number
+from controllers.common.auth_utils import current_user, login_required
+from controllers.common.form_utils import parse_date, parse_number
 from models.goal import Goal
 from views.goal_view import GoalView
 
@@ -157,16 +157,3 @@ class GoalController:
                 errors.append("Target date must be after the start date.")
             clean["target_date"] = finish.isoformat() if finish and not error else ""
         return clean, errors
-
-
-def register(app):
-    controller = GoalController()
-    blueprint = Blueprint("goal", __name__)
-    blueprint.add_url_rule("/goals", "index", login_required(controller.index))
-    blueprint.add_url_rule("/goals/new", "create", login_required(controller.create), methods=["GET", "POST"])
-    blueprint.add_url_rule("/goals/<int:goal_id>/edit", "edit", login_required(controller.edit),
-                           methods=["GET", "POST"])
-    blueprint.add_url_rule("/goals/<int:goal_id>/status", "change_status",
-                           login_required(controller.change_status), methods=["POST"])
-    app.register_blueprint(blueprint)
-    app.config["NAV"].append((40, "Goals", "goal.index"))
