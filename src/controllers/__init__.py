@@ -19,6 +19,7 @@ DOMAINS = (
     "summary",
     "measurements",   # FR-22
     "calculators",    # FR-25
+    "export",         # FR-24
 )
 
 
