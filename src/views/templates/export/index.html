@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Export - Health Tracker{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Export your records</h1>
+  <p class="muted">Everything you have recorded, in one CSV file you can open in a spreadsheet.
+    Only your own records are included: no other user's data is in the file.</p>
+  {% if available %}
+    <table>
+      <thead><tr><th>Record</th><th>Entries</th></tr></thead>
+      <tbody>
+        {% for record_type, label in labels.items() %}
+          <tr><td>{{ label }}</td><td>{{ counts[record_type] }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="muted">{{ total }} record(s) in the file. Weights and body measurements are written
+      in your units ({{ unit_labels.weight }}, {{ unit_labels.length }}).</p>
+    <div class="actions">
+      <a class="btn" href="{{ url_for('export.download') }}">Download {{ filename }}</a>
+    </div>
+    <p class="hint">The file has one row per recorded value: record_type, record_id, date, field, value, unit.</p>
+  {% else %}
+    <p class="flash error">Your records could not be read just now, so there is nothing to download yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
