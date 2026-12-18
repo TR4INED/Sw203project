@@ -1,0 +1,23 @@
+digraph strategy_calc {
+  graph [fontname="DejaVu Sans", rankdir=TB, nodesep=0.40, ranksep=0.40, pad=0.25, bgcolor="white"];
+  node  [fontname="DejaVu Sans", fontsize=12, shape=box, style="rounded,filled", fillcolor="#e8e0f5", color="#6b4fa0", penwidth=1.2];
+  edge  [fontname="DejaVu Sans", fontsize=10.5, color="#44546a", arrowsize=0.75];
+
+  client [label=<<B>CalculatorController</B><BR/>GET /calculators   POST /calculators>];
+  cmap   [label=<<B>«module» services/calculators.py</B><BR/>+ FORMULAS : dict<BR/>+ calculate(key, inputs)>];
+  cs     [label=<<B>«abstract» CalculatorStrategy</B><BR/>+ key, label, unit, inputs<BR/>+ compute(values) : float>];
+  c1     [label=<<B>BMI</B><BR/>weight / height²>];
+  c2     [label=<<B>BMR</B><BR/>Mifflin-St Jeor>];
+  c3     [label=<<B>TDEE</B><BR/>BMR x activity factor>];
+  c4     [label=<<B>OneRepMax</B><BR/>Epley: w x (1 + reps/30)>];
+
+  client -> cmap [label="calculate(key, inputs)"];
+  cmap   -> cs   [label="one instance of each", style=dashed];
+  cs     -> c1   [dir=back, arrowhead=onormal];
+  cs     -> c2   [dir=back, arrowhead=onormal];
+  cs     -> c3   [dir=back, arrowhead=onormal];
+  cs     -> c4   [dir=back, arrowhead=onormal];
+
+  { rank=same; cmap; cs; }
+  { rank=same; c1; c2; c3; c4; }
+}

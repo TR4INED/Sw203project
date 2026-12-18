@@ -1,0 +1,72 @@
+digraph class_app {
+  graph [fontname="DejaVu Sans", rankdir=TB, nodesep=0.35, ranksep=0.45, pad=0.2, bgcolor="white", compound=true];
+  node  [fontname="DejaVu Sans", fontsize=12, shape=plaintext];
+  edge  [fontname="DejaVu Sans", fontsize=10.5, color="#44546a", arrowsize=0.75];
+
+  app [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+      <TR><TD BGCOLOR="#dbe5f1"><B>«module» app.py</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ create_app(config_name=None, overrides=None) : Flask</TD></TR>
+      <TR><TD ALIGN="LEFT">- _production_secret_check()</TD></TR>
+      <TR><TD ALIGN="LEFT">- _temp_data_dir() for the testing configuration</TD></TR>
+      <TR><TD ALIGN="LEFT">+ __main__ : create_app().run(debug=True)</TD></TR></TABLE>>];
+
+  flask [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+      <TR><TD BGCOLOR="#f2f2f2"><B>flask.Flask</B>  «external»</TD></TR>
+      <TR><TD ALIGN="LEFT">+ config : Config</TD></TR>
+      <TR><TD ALIGN="LEFT">+ extensions[ "repositories" ] : RepositoryRegistry</TD></TR>
+      <TR><TD ALIGN="LEFT">+ register_blueprint(bp)</TD></TR>
+      <TR><TD ALIGN="LEFT">+ url_map</TD></TR></TABLE>>];
+
+  cfgmod [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+      <TR><TD BGCOLOR="#e2efda"><B>«module» config.py</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ CONFIGS : dict[ str , type[BaseConfig] ]</TD></TR>
+      <TR><TD ALIGN="LEFT">+ DEFAULT_CONFIG = "development"</TD></TR>
+      <TR><TD ALIGN="LEFT">+ get_config(name) : type</TD></TR>
+      <TR><TD ALIGN="LEFT">+ environment_settings() : dict</TD></TR></TABLE>>];
+
+  regmod [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+      <TR><TD BGCOLOR="#fdf1e3"><B>«module» repositories/registry.py</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ build_registry(data_dir) : RepositoryRegistry</TD></TR>
+      <TR><TD ALIGN="LEFT">+ configure(registry)</TD></TR>
+      <TR><TD ALIGN="LEFT">+ current() : RepositoryRegistry</TD></TR>
+      <TR><TD ALIGN="LEFT">- _last_registry : RepositoryRegistry</TD></TR></TABLE>>];
+
+  base [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+      <TR><TD BGCOLOR="#e2efda"><B>BaseConfig</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ ENVIRONMENT : str</TD></TR>
+      <TR><TD ALIGN="LEFT">+ SECRET_KEY : str</TD></TR>
+      <TR><TD ALIGN="LEFT">+ DATA_DIR : str</TD></TR>
+      <TR><TD ALIGN="LEFT">+ TESTING : bool</TD></TR>
+      <TR><TD ALIGN="LEFT">+ DEBUG : bool</TD></TR></TABLE>>];
+  dev [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+      <TR><TD BGCOLOR="#e2efda"><B>DevelopmentConfig</B></TD></TR>
+      <TR><TD ALIGN="LEFT">ENVIRONMENT = "development"</TD></TR>
+      <TR><TD ALIGN="LEFT">DEBUG = True</TD></TR></TABLE>>];
+  test [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+      <TR><TD BGCOLOR="#e2efda"><B>TestingConfig</B></TD></TR>
+      <TR><TD ALIGN="LEFT">TESTING = True</TD></TR>
+      <TR><TD ALIGN="LEFT">DATA_DIR = None  (new temp folder)</TD></TR></TABLE>>];
+  prod [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+      <TR><TD BGCOLOR="#e2efda"><B>ProductionConfig</B></TD></TR>
+      <TR><TD ALIGN="LEFT">DEBUG = False</TD></TR>
+      <TR><TD ALIGN="LEFT">SECRET_KEY required at startup</TD></TR></TABLE>>];
+
+  regc [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+      <TR><TD BGCOLOR="#fdf1e3"><B>RepositoryRegistry</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ store : CsvStore</TD></TR>
+      <TR><TD ALIGN="LEFT">+ users, workouts, meals, food_items : CsvRepository</TD></TR>
+      <TR><TD ALIGN="LEFT">+ goals, routines, routine_exercises : CsvRepository</TD></TR>
+      <TR><TD ALIGN="LEFT">+ measurements : MeasurementRepository</TD></TR></TABLE>>];
+
+  app -> flask   [label="instantiates", arrowhead=vee];
+  app -> cfgmod  [label="get_config(name)"];
+  app -> regmod  [label="build_registry(DATA_DIR)"];
+  cfgmod -> base [label="CONFIGS[name]"];
+  base -> dev  [dir=back, arrowhead=onormal, label="extends"];
+  base -> test [dir=back, arrowhead=onormal];
+  base -> prod [dir=back, arrowhead=onormal];
+  regmod -> regc [label="returns"];
+
+  { rank=same; flask; cfgmod; regmod; }
+  { rank=same; dev; test; prod; }
+}

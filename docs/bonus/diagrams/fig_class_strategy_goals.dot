@@ -1,0 +1,26 @@
+digraph strategy_goals {
+  graph [fontname="DejaVu Sans", rankdir=TB, nodesep=0.40, ranksep=0.40, pad=0.25, bgcolor="white"];
+  node  [fontname="DejaVu Sans", fontsize=12, shape=box, style="rounded,filled", fillcolor="#e8e0f5", color="#6b4fa0", penwidth=1.2];
+  edge  [fontname="DejaVu Sans", fontsize=10.5, color="#44546a", arrowsize=0.75];
+
+  client [label=<<B>Goal.progress()</B><BR/>called by GoalView, ProgressData<BR/>and SummaryController>];
+  gmap   [label=<<B>«module» services/goal_progress.py</B><BR/>+ STRATEGIES : dict<BR/>+ strategy_for(goal_type)<BR/>+ measure_progress(goal, today)>];
+  gs     [label=<<B>«abstract» GoalProgressStrategy</B><BR/>+ measure(period) : (value, records)>];
+  s1     [label=<<B>WorkoutsPerWeek</B><BR/>workout_count>];
+  s2     [label=<<B>MinutesPerWeek</B><BR/>workout_minutes>];
+  s3     [label=<<B>CaloriesBurnedPerWeek</B><BR/>calories_burned>];
+  s4     [label=<<B>AverageDailyIntake</B><BR/>calorie_intake>];
+  ctx    [label=<<B>ProgressPeriod</B><BR/>+ user_id, start, end<BR/>+ days, weeks<BR/>+ workouts()  + meal_totals()>];
+
+  client -> gmap [label="asks for the strategy"];
+  gmap   -> gs   [label="one instance of each", style=dashed];
+  gs     -> s1   [dir=back, arrowhead=onormal];
+  gs     -> s2   [dir=back, arrowhead=onormal];
+  gs     -> s3   [dir=back, arrowhead=onormal];
+  gs     -> s4   [dir=back, arrowhead=onormal];
+  gs     -> ctx  [label="measures", style=dashed];
+
+  { rank=same; gmap; gs; }
+  { rank=same; s1; s2; s3; s4; }
+  { rank=same; ctx; }
+}

@@ -1,0 +1,14 @@
+digraph adapter {
+  graph [fontname="DejaVu Sans", rankdir=TB, nodesep=0.55, ranksep=0.55, pad=0.25, bgcolor="white"];
+  node  [fontname="DejaVu Sans", fontsize=12, shape=box, style="rounded,filled", fillcolor="#e8e0f5", color="#6b4fa0", penwidth=1.2];
+  edge  [fontname="DejaVu Sans", fontsize=10.5, color="#44546a", arrowsize=0.75];
+
+  client [label=<<B>User</B><BR/>+ create(...)  + verify_password(raw)>];
+  target [label=<<B>«interface» PasswordHasher</B><BR/>+ hash(password) : str<BR/>+ verify(password, hashed) : bool>];
+  adapter [label=<<B>ScryptPasswordHasher</B><BR/>+ hash(password) : str<BR/>+ verify(password, hashed) : bool>];
+  adaptee [label=<<B>«module» hashlib</B><BR/>+ scrypt(password, salt, n, r, p)<BR/>+ compare_digest(a, b)>];
+
+  client -> target [label="asks for a hash"];
+  adapter -> target [dir=back, arrowhead=onormal, label="implements"];
+  adapter -> adaptee [style=dashed, label="adapts"];
+}
